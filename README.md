@@ -21,4 +21,6 @@
 
 ## 素材
 
-圣诞封面来自 [Astra 的圣诞礼物](https://github.com/AstraNorthPole/astra-santa)。漫画封面与三本样书的封面来自 [星页邮局](https://github.com/TheMaJunjian/starpage-post) 和 [白龙娘漫画](https://github.com/TheMaJunjian/astra-after-hours-comic)。工具配图为页面内的示意图。复用站点时，请更换为自己的文字、标识与图片。
+圣诞封面来自 [Astra 的圣诞礼物](https://github.com/AstraNorthPole/astra-santa)。漫画封面与三本样书的封面来自 [星页邮局](https://github.com/TheMaJunjian/starpage-post) 和 [白龙娘漫画](https://github.com/TheMaJunjian/astra-after-hours-comic)。
+
+[环序](https://github.com/TheMaJunjian/CycleOrder)、[天道酬勤](https://github.com/TheMaJunjian/TianDaoChouQin) 和 [公论](https://github.com/TheMaJunjian/public-opinion) 的界面截图使用示例数据。首页显示局部，详情可放大查看。更换截图时，请同步检查 `src/view.mjs` 中的图片说明和 `src/style.css` 中的取景位置。复用站点时，请更换为自己的文字、标识与图片。

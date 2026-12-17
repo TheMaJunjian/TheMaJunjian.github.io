@@ -48,3 +48,29 @@ test('正文保留作者原文，特殊字符显示为文字',()=>{
  assert.ok(html.includes('A &amp; B &lt;独立制作&gt;'))
  assert.ok(html.includes('今日的 &lt;书&gt; &amp; 音乐'))
 })
+
+test('界面封面保留完整截图，卡片和详情共用同一入口',()=>{
+ const sample=minimal()
+ sample.author.id='themajunjian'
+ Object.assign(sample.projects[0],{cover:'media/growth.webp',extraCovers:['media/growth-week.webp'],action:'查看进度',actionEn:'View progress'})
+ const m=cleanPortfolio(sample)
+ Object.assign(m.projects[0],{coverKey:'cover0',bookKeys:['cover1']})
+ for(const lang of ['zh','en']){
+  const ui=makeView({mode:'personal',portfolios:[m]},{...state,lang})
+  const p=ui.find('themajunjian/book')
+  const card=ui.grid([p]),detail=ui.detail(p)
+  assert.match(card,/app-focus cover0/)
+  assert.match(detail,/shot-growth cover0/)
+  assert.match(detail,/shot-week cover1"[^>]* hidden/)
+  assert.match(detail,/data-zoom aria-expanded="false"/)
+  for(const html of [card,detail]){
+   assert.ok(html.includes('href="'+p.url+'"'))
+   assert.ok(html.includes('>'+ui.tr(p,'action')+'</a>'))
+  }
+ }
+ m.author.id='sample'
+ const ui=makeView({mode:'personal',portfolios:[m]},state)
+ const other=ui.detail(ui.find('sample/book'))
+ assert.match(other,/photo standard cover0/)
+ assert.doesNotMatch(other,/screen-switch|data-zoom/)
+})

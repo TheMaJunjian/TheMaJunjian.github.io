@@ -42,7 +42,7 @@ nav a:hover,.lang:hover,footer a:hover{color:var(--accent)}
 .kicker{font-size:.9rem;letter-spacing:.065em;gap:11px;color:#f7daa2;font-weight:550}
 .kicker i{width:19px;height:19px;background:#f5cc88;clip-path:polygon(50% 0,61% 36%,98% 50%,61% 62%,50% 100%,39% 62%,2% 50%,39% 36%)}
 .feature h1{font-family:"Georgia","Songti SC","STZhongsong","STSong","SimSun",serif;letter-spacing:.018em;line-height:1.28;font-size:clamp(2.75rem,4.2vw,3.93rem);font-weight:550;margin:15px 0 13px;color:#fffaf1;text-wrap:balance;overflow-wrap:anywhere}
-.feature p{color:#e0e6f0;font-size:1.11rem;line-height:1.84;width:min(94%,17.3em);text-wrap:pretty}
+.feature p{color:#e0e6f0;font-size:1.11rem;line-height:1.84;width:min(94%,17.3em);text-wrap:balance}
 :lang(en) .feature p{width:min(95%,22em)}
 :lang(en) .feature h1{max-width:11em;font-size:clamp(2.4rem,4vw,3.55rem);line-height:1.1}
 .hero-actions{margin-top:30px;gap:26px;flex-wrap:wrap}
@@ -67,6 +67,19 @@ nav a:hover,.lang:hover,footer a:hover{color:var(--accent)}
 .frame:hover .pic,.spread a:hover .pic{transform:scale(1.04)}
 .photo,.sheet{background-size:cover;background-position:center}
 .pic.portrait{background-position:50% 48%}
+/* Reuse the full screenshots for both the title and the focused part of a card. */
+.screen-thumb{display:block;background:#101010}
+.screen-thumb span{display:block;width:100%;background-repeat:no-repeat}
+.frame:hover .screen-thumb{transform:none}
+.discussion-thumb span{background-size:234.11% auto}
+.discussion-thumb .app-bar{height:12cqw;background-position:left top}
+.discussion-thumb .app-focus{height:calc(100% - 12cqw);background-position:50.29% -34.4cqw}
+.cycle-thumb{background:#e7f5ed}
+.cycle-thumb .app-bar{height:15cqw;background-size:159.52% auto;background-position:0 -1.6cqw}
+.cycle-thumb .app-focus{height:calc(100% - 15cqw);background-size:100% auto;background-position:center -14.63cqw}
+.growth-thumb{background:#07151e}
+.growth-thumb .app-bar{height:15.4cqw;background-size:280% auto;background-position:center -1.75cqw}
+.growth-thumb .app-focus{height:calc(100% - 15.4cqw);background-size:329.67% auto;background-position:-6.4cqw -142.47cqw}
 .copy{display:flex;flex-direction:column;align-items:flex-start;flex:1;padding:20px 24px 17px;overflow-wrap:anywhere}
 .meta{gap:10px;font-size:.85rem;color:#526180;line-height:1.5;font-weight:500;flex-wrap:wrap;width:100%}
 .needs{padding-left:10px;border-left:1px solid #d1d7e5;font-weight:400;color:var(--note)}
@@ -75,6 +88,7 @@ nav a:hover,.lang:hover,footer a:hover{color:var(--accent)}
 .copy h3 a:hover,.by:hover,.extras a:hover,.related a:hover,.profile-links a:hover,.introline a:hover{text-decoration:underline;text-underline-offset:4px}
 .copy p,.bio,.profile p,.empty p,.inside p{font-size:1rem;color:var(--soft);line-height:1.75}
 .copy p{margin:0 0 15px}
+.copy .phrase{display:inline-block;max-width:100%}
 .actions{width:100%;justify-content:space-between;margin-top:auto}
 .go{font-size:.93rem;font-weight:600;color:var(--accent);line-height:2.45}
 .go:hover{text-decoration:underline;text-underline-offset:5px}
@@ -180,6 +194,47 @@ body:has(dialog[open]){overflow:hidden}
 .detail-art{width:100%;background:#141d3a;overflow:hidden}
 .detail-art .pic{aspect-ratio:2.18}
 .detail-art .photo.standard{background-position:50% 30%}
+dialog:has(.shot-discussion){max-width:min(94vw,812px)}
+dialog:has(.shot-growth){max-width:min(94vw,688px)}
+.screen-head,.screen-head button{display:flex;align-items:center;gap:6px}
+.screen-head{background:white;justify-content:space-between;padding:0 68px 0 24px;min-height:66px;font-size:.94rem;color:var(--soft)}
+.screen-head button{min-height:40px;font-size:.92rem;color:var(--accent);font-weight:600;white-space:nowrap}
+.screen-switch{display:flex;gap:3px;background:var(--paper);padding:3px;border-radius:10px}
+.screen-switch button{min-height:34px;padding:6px 12px;color:var(--soft);border-radius:7px;font-size:.86rem}
+.screen-switch button[aria-pressed=true]{background:var(--ink);color:white}
+.screen-head button[aria-expanded=false] span:last-child,.screen-head button[aria-expanded=true] span:first-of-type{display:none}
+.screen-scroll{overflow:auto;background:#101010}
+.screen-scroll:focus-visible{outline-offset:-4px}
+.app-screen{width:100%;aspect-ratio:var(--capture);background-size:100% 100%;background-repeat:no-repeat}
+.shot-discussion{--capture:1208/610;--zoom-width:1208px}
+.shot-cycle{--capture:804/800;--zoom-width:min(804px,188%)}
+.shot-growth{--capture:1200/920;--zoom-width:min(1200px,290%)}
+.shot-week{--capture:1200/820;--zoom-width:min(1200px,195%)}
+@media(min-width:850px){
+ dialog:has(.shot-cycle,.shot-growth):not(:has([data-zoom][aria-expanded=true])){max-width:min(94vw,1020px)}
+ #contents:has(.shot-cycle,.shot-growth):not(:has([data-zoom][aria-expanded=true])){
+  display:grid;grid-template-columns:55% 45%;align-items:center
+ }
+ #contents:has(.shot-growth):not(:has([data-zoom][aria-expanded=true])){grid-template-columns:59% 41%}
+ #contents:has(.shot-cycle,.shot-growth):not(:has([data-zoom][aria-expanded=true])) .screen-head{padding-inline:22px}
+ #contents:has(.shot-cycle,.shot-growth):not(:has([data-zoom][aria-expanded=true])) .detail-art{border-right:1px solid var(--line)}
+ #contents:has(.shot-cycle,.shot-growth) .inside{padding:52px 30px 30px}
+}
+dialog:has([data-zoom][aria-expanded=true]){max-width:min(96vw,1208px)}
+dialog:has(.shot-cycle):has([data-zoom][aria-expanded=true]){max-width:min(96vw,804px)}
+.detail-art:has([data-zoom][aria-expanded=true])+.inside{display:none}
+.screen-head:has([aria-expanded=true])+.screen-scroll{max-height:calc(90dvh - 66px);overscroll-behavior:contain}
+.screen-head:has([aria-expanded=true])+.screen-scroll .app-screen{min-width:var(--zoom-width)}
+@media(max-width:430px){
+ .screen-head{font-size:.82rem;padding:0 60px 0 15px}
+ .screen-head button{font-size:.83rem;gap:3px}
+ .screen-switch button{font-size:.78rem;padding-inline:7px}
+}
+@media(max-width:374px){
+ .screen-head{padding:0 54px 0 10px}
+ .screen-head button svg{display:none}
+ .screen-switch button{padding-inline:5px}
+}
 .inside{padding:30px 32px 34px;overflow-wrap:anywhere}
 .inside h2{font-size:1.6rem;line-height:1.4;letter-spacing:-.02em;margin:6px 0 12px}
 .inside h3{font-size:1.05rem;margin:20px 0 8px}

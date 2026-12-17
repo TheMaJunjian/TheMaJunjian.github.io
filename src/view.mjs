@@ -32,9 +32,29 @@ export function makeView(data, state) {
   const workLink=makers[0].projects.length===1?'#work/'+author.id+'/'+author.featured:'#works'
   const all = makers.flatMap(m=>m.projects.map(p=>({...p,a:m.author,key:m.author.id+'/'+p.id})))
   const find = key => all.find(p=>p.key===key)
+  // Only these captures use custom crops. Other covers keep the standard layout.
+  const screenInfo = {
+    'media/cycle-order.webp': {
+      style:'cycle', label:t('循环计时 · 示例','Timer example'),
+      alt:t('环序正在执行四轮中的第二轮。雨声专注 25 分钟，海浪小憩 5 分钟，当前阶段还剩 14 分 30 秒。','CycleOrder is on round two of four, with 14:30 left. A 25-minute focus session with rain alternates with a five-minute break with waves.')
+    },
+    'media/growth.webp': {
+      style:'growth', label:t('属性面板','Skills'),
+      alt:t('示例面板记录了速写、分镜和水彩。速写累计 3750 小时，距离「掌握」还差 1250 小时。','Example skills include sketching, storyboarding and watercolor. Sketching has 3,750 hours logged and needs 1,250 more for the next level.'),
+      more:{style:'week',label:t('每周复盘','Weekly review'),alt:t('七天共练习 10.25 小时，柱状图按天显示投入的时长，右边列出每次练习。','A bar chart shows 10.25 hours of practice across seven days. Individual entries are listed on the right.')}
+    },
+    'media/gonglun.png': {
+      style:'discussion', label:t('消息图 · 示例讨论','Example discussion'),
+      alt:t('图书馆周五延时闭馆的提案被选中。左侧三条发言支持提案，右侧两条反驳，连线指向各自回应的消息。','A proposal to extend Friday library hours is highlighted. Three supporting messages on the left and two objections on the right point to it.')
+    }
+  }
+  const screenFor = p => p.coverKey && p.a.id==='themajunjian' && screenInfo[p.cover]
   const artwork = p => {
     const block = cls=>`<div aria-hidden="true" class="pic ${cls}">${p.cover && p.coverKey ? '' : '<b>'+esc([...p.title][0])+'</b>'}</div>`
     if (p.art==='books' && p.coverKey) return `<div aria-hidden="true" class="pic books"><i class="sheet ${p.bookKeys[0]}"></i><i class="sheet ${p.bookKeys[1]}"></i><i class="sheet ${p.coverKey}"></i></div>`
+    const screen=screenFor(p)
+    if (screen) return `<div aria-hidden="true" class="pic screen-thumb ${screen.style}-thumb">
+      <span class="app-bar ${p.coverKey}"></span><span class="app-focus ${p.coverKey}"></span></div>`
     if (p.coverKey) return block('photo '+p.art+' '+p.coverKey)
     if (p.art==='timer') return `<div aria-hidden="true" class="pic timer"><i class="orbit o1"></i><i class="orbit o2"></i><div class="clock"><div class="face"><div class="ticks"></div><span>25:00</span><i></i></div></div><div class="mini">${icon('play',24)}</div></div>`
     if (p.art==='level') return `<div aria-hidden="true" class="pic level"><div class="dial"></div><svg viewBox="0 0 440 220" fill="none"><g stroke="#63deff" opacity=".47" stroke-width="1.2"><path d="m220 23 83 43v90l-83 42-83-42V66z M220 43l64 33v70l-64 33-64-33V76z M220 63l46 24v48l-46 23-46-23V87zM220 23v175M137 66l166 90M137 156l166-90"/></g><path fill="#17ddf556" stroke="#66ffdf" stroke-width="3" d="m220 35 52 48 20 67-72-15-64 11 32-53z"/><g fill="#c1fff6" stroke="#00ebfe" stroke-width="2">${[[220,35],[272,83],[292,150],[220,135],[156,146],[188,93]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4"/>`).join('')}</g><path stroke="#57cff9" d="M40 72h65l17 17M319 130l18 17h63M41 146h75m212-75h72" opacity=".8"/><path stroke="#6ffff0" stroke-width="4" d="M40 63h35m325 94h-35"/><path stroke="#6ffff0" stroke-width="2" stroke-dasharray="4 4" d="M40 153h47m312-89h-38"/></svg></div>`
@@ -46,6 +66,9 @@ export function makeView(data, state) {
   const action = (p,cls='button primary') => ext(tr(p,'url'),esc(tr(p,'action')),cls)
   const saveButton = p=>`<button type="button" data-save="${p.key}" aria-pressed="${state.saved.includes(p.key)}" aria-label="${t('收藏','Save')} ${esc(tr(p,'title'))}" class="save">${icon('save',18)}</button>`
   function card(p) {
+    const summary=tr(p,'summary')
+    const shortPhrases=!en && ['cycle','growth'].includes(screenFor(p)?.style)
+    const description=shortPhrases ? summary.split(/(?<=[，。！？])/).map(s=>`<span class="phrase">${esc(s)}</span>`).join('') : esc(summary)
     return `<article class="card">
       <a class="frame" href="#work/${p.key}" aria-label="${esc(tr(p,'title'))} · ${t('了解详情','Details')}">${artwork(p)}</a>
       ${gallery ? saveButton(p):''}
@@ -53,7 +76,7 @@ export function makeView(data, state) {
         <div class="meta"><span>${tag(p)}</span>${p.access!=='web'?`<span class="needs">${access[p.access]}</span>`:''}
          ${gallery ? `<a class="by" href="#author/${p.a.id}">${esc(p.a.name)}</a>`:''}</div>
         <h3><a href="#work/${p.key}">${esc(tr(p,'title'))}</a></h3>
-        <p>${esc(tr(p,'summary'))}</p>
+        <p>${description}</p>
         <div class="actions">${action(p,'go')}<button type="button" data-copy="${p.key}" class="copylink" title="${t('复制作品链接','Copy direct link')}" aria-label="${t('复制链接','Copy link')} · ${esc(tr(p,'title'))}">${icon('link',18)}</button></div>
       </div></article>`
   }
@@ -146,11 +169,27 @@ export function makeView(data, state) {
      ${gallery?`<a href="#join">${t('如何加入','How to join')}</a>`:author.directory?ext(author.directory,t('作品广场','Open Portfolios')):`<a href="#about">${t('关于我','About me')}</a>`}
      <a href="#home">${t('回到顶部','Back to top')}</a></footer>`
   }
+  function screenPreview(p){
+    const screen=screenFor(p)
+    if(!screen) return artwork(p)
+    const shots=[screen]
+    if(screen.more && p.bookKeys?.[0]) shots.push(screen.more)
+    const heading=shots.length===1 ? screen.label : `<div role="group" class="screen-switch" aria-label="${t('切换示例界面','Switch example screen')}">
+      ${shots.map((s,i)=>`<button type="button" data-screen="${i}" aria-pressed="${i===0}" aria-controls="screenScroll">${s.label}</button>`).join('')}</div>`
+    return `<div class="screen-head">${heading}
+        <button type="button" data-zoom aria-expanded="false" aria-controls="screenScroll">${icon('search',16)}
+          <span>${t('放大查看','Zoom in')}</span><span>${t('缩小','Zoom out')}</span>
+        </button>
+      </div>
+      <div id="screenScroll" class="screen-scroll" tabindex="-1" role="region" aria-label="${esc(tr(p,'title'))} · ${t('界面示例','Example screens')}">
+        ${shots.map((s,i)=>`<div class="app-screen shot-${s.style} ${i?p.bookKeys[i-1]:p.coverKey}" role="img" aria-label="${esc(s.alt)}"${i?' hidden':''}></div>`).join('')}
+      </div>`
+  }
   function detail(p){
     if(!p) return ''
     const extra=p.links.map(l=>ext(l.url,esc(tr(l,'name')),'textlink')).join('')
     const nearby=p.related.map(k=>find(p.a.id+'/'+k)).filter(Boolean)
-    return `<div class="detail-art">${artwork(p)}</div>
+    return `<div class="detail-art">${screenPreview(p)}</div>
     <div class="inside">
      <div class="meta">${tag(p)}<span>·</span>${access[p.access]}</div>
      <h2 id="dialogTitle">${esc(tr(p,'title'))}</h2>

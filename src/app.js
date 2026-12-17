@@ -154,10 +154,32 @@
     if(en)manifest.author.bioEn=manifest.author.bio
     downloadText('portfolio.json',JSON.stringify(manifest,null,2)+'\n','application/json')
   }
+  function positionPreview(){
+    const scroller=$('#screenScroll')
+    const zoom=$('[data-zoom]').getAttribute('aria-expanded')==='true'
+    const shot=scroller.querySelector('.app-screen:not([hidden])')
+    // Open on the most relevant part of a large screenshot, especially on mobile.
+    const [x,y]=shot.matches('.shot-growth') ? [.17,.67] :
+      shot.matches('.shot-week') ? [.25,.64] : shot.matches('.shot-cycle') ? [.711,.32] : [.5,.46]
+    scroller.tabIndex=zoom?0:-1
+    scroller.scrollLeft=zoom?scroller.scrollWidth*x-scroller.clientWidth/2:0
+    scroller.scrollTop=zoom?scroller.scrollHeight*y-scroller.clientHeight/2:0
+  }
   document.addEventListener('click',e=>{
     const target=e.target.closest('button,a')
     if(!target) return
     if(target.matches('[data-close]')){dismiss();return}
+    if(target.matches('[data-zoom]')){
+      target.setAttribute('aria-expanded',String(target.getAttribute('aria-expanded')!=='true'))
+      positionPreview()
+      return
+    }
+    if(target.matches('[data-screen]')){
+      for(const btn of popup.querySelectorAll('[data-screen]')) btn.setAttribute('aria-pressed',String(btn===target))
+      popup.querySelectorAll('.app-screen').forEach((img,i)=>img.hidden=i!==Number(target.dataset.screen))
+      positionPreview()
+      return
+    }
     if(target.matches('[data-lang]')){
       state.lang=state.lang==='en'?'zh':'en'
       write('.lang',state.lang);draw();$('[data-lang]')?.focus({preventScroll:true})
