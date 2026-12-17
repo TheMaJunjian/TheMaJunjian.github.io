@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "author": {
+    "id": "themajunjian",
+    "name": "TheMaJunjian",
+    "profile": "https://github.com/TheMaJunjian",
+    "bio": "我和 AI 一起创作了白龙娘 Astra 的故事。你可以在这里读她的漫画，去北极邮局拆礼物，或找一个趁手的小工具。",
+    "bioEn": "I co-created Astra’s story with AI. Read her comic, unwrap a gift at the North Pole Post or find a handy tool for everyday tasks.",
+    "mark": "pixel",
+    "featured": "astra-santa",
+    "site": "https://themajunjian.github.io/"
+  },
+  "projects": [
+    {
+      "id": "astra-santa",
+      "title": "Astra 的圣诞礼物",
+      "titleEn": "Astra’s Christmas Gift",
+      "kind": "play",
+      "label": "互动体验",
+      "labelEn": "Interactive",
+      "summary": "如果让最懂你的 AI 当一回圣诞老人，它会送你什么？",
+      "summaryEn": "If the AI that knows you best played Santa, what would it give you?",
+      "details": "设一个想象中的预算，把邀请发给你常用的 AI。带着它的回信回到北极邮局，拆开一份专门为你挑选的礼物，读一封写给你的信。预算是虚拟的，不会下单。",
+      "detailsEn": "Choose an imaginary budget and send the invitation to an AI you use. Bring its reply to the North Pole Post to unwrap a gift and read a personal letter. No purchase is made.",
+      "action": "去北极邮局",
+      "actionEn": "Open North Pole Post",
+      "url": "https://themajunjian.github.io/astra-santa/?lang=zh",
+      "urlEn": "https://themajunjian.github.io/astra-santa/?lang=en",
+      "repo": "https://github.com/AstraNorthPole/astra-santa",
+      "cover": "media/cover.jpg",
+      "access": "ai",
+      "related": [
+        "astra-comic",
+        "starpage"
+      ]
+    },
+    {
+      "id": "astra-comic",
+      "title": "我与白龙娘的深夜对话",
+      "titleEn": "Late Nights with Astra",
+      "kind": "read",
+      "label": "漫画",
+      "labelEn": "Comic",
+      "summary": "每晚，他都说这是最后一个问题。两小时后，白龙娘 Astra 还在听。",
+      "summaryEn": "Every night he promises one last question. Two hours later, Astra is still listening.",
+      "details": "从宇宙有多大，到龙的尾巴该怎么梳，一间书房装得下多少个问题？正篇共 22 卷、430 话，另有番外。由作者与 AI 共同创作，在星页邮局阅读。",
+      "detailsEn": "How big is the universe? How do you brush a dragon’s tail? Read the full 430-episode story across 22 volumes, plus a bonus chapter. Co-created with AI. The comic is in Chinese.",
+      "action": "读第一话",
+      "actionEn": "Read episode one",
+      "url": "https://themajunjian.github.io/starpage-post/?repo=TheMaJunjian/astra-after-hours-comic&ref=main&ch=1&page=1",
+      "repo": "https://github.com/TheMaJunjian/astra-after-hours-comic",
+      "cover": "media/astra.webp",
+      "art": "portrait",
+      "access": "web",
+      "related": [
+        "starpage",
+        "astra-santa"
+      ]
+    },
+    {
+      "id": "starpage",
+      "title": "星页邮局",
+      "titleEn": "Starpage Post",
+      "kind": "read",
+      "label": "数字书城",
+      "labelEn": "Reading",
+      "summary": "打开链接读漫画和小说。也可以把自己的作品放进书城，分享给读者。",
+      "summaryEn": "Read comics and novels from a link, or put your own work on the shelf.",
+      "details": "从《明早的船》试试逐格阅读，也可以去书城挑一部长篇。创作者保管自己的成稿，按需让 AI 协助整理、翻译和检查，再分享阅读链接。",
+      "detailsEn": "Try the guided panels of Tomorrow’s Ferry or pick a longer story. Creators keep their own files and can ask AI to help prepare, translate and check work before sharing a reading link.",
+      "action": "逛书城",
+      "actionEn": "Browse the shelves",
+      "url": "https://themajunjian.github.io/starpage-post/",
+      "repo": "https://github.com/TheMaJunjian/starpage-post",
+      "cover": "media/wind-thumb.webp",
+      "art": "books",
+      "extraCovers": [
+        "media/stars-thumb.webp",
+        "media/neon-thumb.webp"
+      ],
+      "access": "web",
+      "links": [
+        {
+          "name": "试读《明早的船》",
+          "nameEn": "Try guided reading",
+          "url": "https://themajunjian.github.io/starpage-post/?sample=ferry&ch=1&page=1"
+        },
+        {
+          "name": "发布自己的作品",
+          "nameEn": "Publishing guide",
+          "url": "https://themajunjian.github.io/starpage-post/?view=guide"
+        }
+      ],
+      "related": [
+        "astra-comic"
+      ]
+    },
+    {
+      "id": "cycle-order",
+      "title": "环序",
+      "titleEn": "CycleOrder",
+      "kind": "tool",
+      "label": "循环计时器",
+      "labelEn": "Interval timer",
+      "summary": "把专注、休息和运动编成一轮，自由设置每个阶段的时长和循环次数。",
+      "summaryEn": "Set up a sequence of focus, rest or exercise intervals and repeat it your way.",
+      "details": "比如先专注 25 分钟，再休息 5 分钟。添加两个阶段，设好循环，轮到下一段时就不用重新调闹钟了。",
+      "detailsEn": "Try 25 minutes of focus and a five-minute break. Set the stages and a loop so you don’t need to restart the timer between intervals.",
+      "action": "开始计时",
+      "actionEn": "Open the timer",
+      "url": "https://themajunjian.github.io/CycleOrder/",
+      "repo": "https://github.com/TheMaJunjian/CycleOrder",
+      "art": "timer",
+      "access": "web",
+      "related": [
+        "growth"
+      ]
+    },
+    {
+      "id": "growth",
+      "title": "天道酬勤",
+      "titleEn": "Skill Ledger",
+      "kind": "tool",
+      "label": "成长面板",
+      "labelEn": "Skill tracker",
+      "summary": "像网文主角一样拥有一块属性面板。记下练习时间，完成支线任务，点亮成就。",
+      "summaryEn": "Log practice hours, take on side quests and earn achievements on a character sheet of your own.",
+      "details": "选一门想练的技能，从今天投入了多少时间开始记录。打开复盘页，看看你把精力放在了哪里。",
+      "detailsEn": "Choose a skill, record your practice time and look back at where your attention went.",
+      "action": "打开面板",
+      "actionEn": "Open the tracker",
+      "url": "https://themajunjian.github.io/TianDaoChouQin/",
+      "repo": "https://github.com/TheMaJunjian/TianDaoChouQin",
+      "art": "level",
+      "access": "web",
+      "related": [
+        "cycle-order"
+      ]
+    },
+    {
+      "id": "gonglun",
+      "title": "公论",
+      "titleEn": "Gonglun",
+      "kind": "discuss",
+      "label": "讨论与协作",
+      "labelEn": "Discussion",
+      "summary": "把提议、证据和反驳连在一起，回看一场讨论是怎样得出结论的。",
+      "summaryEn": "Trace proposals, evidence and rebuttals to see how a discussion reached its conclusion.",
+      "details": "支持哪条意见，反对哪项主张，引用了谁的依据，都可以放回它们原来的讨论关系中查看。参与讨论需要公论账号。",
+      "detailsEn": "See which claims people support or dispute and what they cite. You need a Gonglun account to take part.",
+      "action": "登录公论",
+      "actionEn": "Sign in to Gonglun",
+      "url": "https://themajunjian.github.io/public-opinion/",
+      "repo": "https://github.com/TheMaJunjian/public-opinion",
+      "art": "discuss",
+      "access": "login",
+      "related": [
+        "exporter"
+      ]
+    },
+    {
+      "id": "exporter",
+      "title": "个人平台数据导出",
+      "titleEn": "Personal Data Exporter",
+      "kind": "tool",
+      "label": "知乎备份",
+      "labelEn": "Zhihu backup",
+      "summary": "把自己的知乎文章、回答、评论和收藏备份到本机，下次只取新增内容。",
+      "summaryEn": "Back up your Zhihu posts, answers, comments and collections locally, with incremental updates.",
+      "details": "导出 JSON 或 Markdown，保留评论与回复的关系。需在电脑上安装 Node.js 24 或更高版本、Chrome 或 Edge，并在本机登录自己的知乎账号。作品集不会接收你的数据。",
+      "detailsEn": "Export JSON or Markdown with reply relationships intact. Requires Node.js 24+, Chrome or Edge, and local sign-in to your own Zhihu account. This portfolio does not receive your data.",
+      "action": "查看安装说明",
+      "actionEn": "See setup guide",
+      "url": "https://github.com/TheMaJunjian/personal-data-exporter#readme",
+      "repo": "https://github.com/TheMaJunjian/personal-data-exporter",
+      "art": "files",
+      "access": "install",
+      "related": [
+        "gonglun"
+      ]
+    }
+  ]
+}
