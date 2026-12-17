@@ -143,7 +143,7 @@ export function makeView(data, state) {
       `<section class="empty"><h1>${t('还没有收藏','No saved projects yet')}</h1><p>${t('点作品封面上的书签，就能在这台设备上找到它。','Select a bookmark to save a project on this device.')}</p><a class="button primary" href="#home">${t('去发现作品','Explore projects')}</a></section>`:''
     return `${header()}<main class="wrap" id="main">${top}${section}</main>
      <footer class="wrap"><a class="brand" href="#home">${gallery? galleryMark+esc(tr(data,'name')) : mark(author)+esc(author.name)}</a>
-     ${gallery?`<a href="#join">${t('如何加入','How to join')}</a>`:`<a href="#about">${t('关于我','About me')}</a>`}
+     ${gallery?`<a href="#join">${t('如何加入','How to join')}</a>`:author.directory?ext(author.directory,t('作品广场','Open Portfolios')):`<a href="#about">${t('关于我','About me')}</a>`}
      <a href="#home">${t('回到顶部','Back to top')}</a></footer>`
   }
   function detail(p){
@@ -163,7 +163,8 @@ export function makeView(data, state) {
   function about(){
     return `<div class="inside about">
       ${mark(author)}<h2 id="dialogTitle">${esc(author.name)}</h2><p>${esc(tr(author,'bio'))}</p>
-      <div class="row"><a href="${workLink}" class="button primary">${t('浏览作品','View projects')}</a>${author.profile?ext(author.profile,t('个人主页','Profile'),'button outline'):''}</div>
+      <div class="row"><a href="${workLink}" class="button primary">${t('浏览作品','View projects')}</a>${author.profile?ext(author.profile,author.profile.startsWith('https://github.com/')?'GitHub':t('个人主页','Profile'),'button outline'):''}</div>
+      ${author.directory?`<div class="related"><h3>${t('也想做一份自己的作品集？','Want a portfolio of your own?')}</h3>${ext(author.directory+'#join',t('去作品广场下载模板','Get the template on Open Portfolios'))}</div>`:''}
     </div>`
   }
   function join() {

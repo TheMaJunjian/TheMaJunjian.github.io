@@ -60,7 +60,7 @@ function makePage(bundles,settings){
       names.set(path,key)
       rules.push('.'+key+'{background-image:url("'+data+'")}')
     }
-    return {author:m.author,projects:m.projects.map(p=>({...p,coverKey:names.get(p.cover)||'',bookKeys:p.extraCovers.map(k=>names.get(k)||'')}))}
+    return {version:m.version,author:m.author,projects:m.projects.map(p=>({...p,coverKey:names.get(p.cover)||'',bookKeys:p.extraCovers.map(k=>names.get(k)||'')}))}
   })
   const data={...settings,portfolios}
   const state={lang:'zh',q:'',kind:'all',saved:[],page:'home'}

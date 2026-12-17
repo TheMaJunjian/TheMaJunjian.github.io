@@ -39,7 +39,7 @@ export function cleanPortfolio(input) {
   const a = input.author
   const author = {
     id:id(a.id), name:text(a.name,'作者名',48,true), bio:text(a.bio,'作者简介',260,true),
-    bioEn:text(a.bioEn,'作者英文简介',500), profile:url(a.profile), site:url(a.site),
+    bioEn:text(a.bioEn,'作者英文简介',500), profile:url(a.profile), site:url(a.site), directory:url(a.directory),
     mark:a.mark === 'pixel' && a.id==='themajunjian' ? 'pixel' : '',
     featured:a.featured ? id(a.featured) : ''
   }

@@ -1,6 +1,6 @@
 # TheMaJunjian 的作品集
 
-[打开作品集](https://themajunjian.github.io/) · [公开作品清单](https://themajunjian.github.io/portfolio.json)
+[打开作品集](https://themajunjian.github.io/) · [公开作品清单](https://themajunjian.github.io/portfolio.json) · [作品广场](https://themajunjian.github.io/portfolio-gallery/) · [制作自己的作品集](https://themajunjian.github.io/portfolio-gallery/#join)
 
 从白龙娘 Astra 的漫画和北极邮局，到星页邮局、环序、天道酬勤、公论和个人平台数据导出。每个作品都提供使用入口，部分作品需要 AI、账号或本地安装。
 
