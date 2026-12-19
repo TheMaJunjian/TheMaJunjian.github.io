@@ -80,6 +80,19 @@ nav a:hover,.lang:hover,footer a:hover{color:var(--accent)}
 .growth-thumb{background:#07151e}
 .growth-thumb .app-bar{height:15.4cqw;background-size:280% auto;background-position:center -1.75cqw}
 .growth-thumb .app-focus{height:calc(100% - 15.4cqw);background-size:329.67% auto;background-position:-6.4cqw -142.47cqw}
+.frame:has(.gallery-thumb){background:linear-gradient(125deg,#eeedff,#dfdcf9);width:100%;aspect-ratio:1.98;padding-inline:5%;display:flex;align-items:center}
+.gallery-thumb{border-radius:10px;box-shadow:0 3px 15px #4438971a,0 0 0 1px #5441ab0a}
+.frame:hover .gallery-thumb{transform:scale(1.025)}
+.card:has(.gallery-thumb) .copy p{text-wrap:balance;max-width:24em}
+/* A gallery card by itself in the last row spans both the two- and three-column grids. */
+@media(min-width:661px){
+ .personal .card:has(.gallery-thumb):last-child:nth-child(6n+1){
+  grid-column:1/-1;display:grid;grid-template-columns:51% 49%;align-items:center;
+  & .frame{align-self:stretch;aspect-ratio:auto;padding:4% 5%}
+  & .copy{padding:clamp(22px,3.3vw,44px)}
+  & h3{font-size:clamp(1.25rem,1.8vw,1.6rem)}
+ }
+}
 .copy{display:flex;flex-direction:column;align-items:flex-start;flex:1;padding:20px 24px 17px;overflow-wrap:anywhere}
 .meta{gap:10px;font-size:.85rem;color:#526180;line-height:1.5;font-weight:500;flex-wrap:wrap;width:100%}
 .needs{padding-left:10px;border-left:1px solid #d1d7e5;font-weight:400;color:var(--note)}
@@ -195,6 +208,7 @@ body:has(dialog[open]){overflow:hidden}
 .detail-art .pic{aspect-ratio:2.18}
 .detail-art .photo.standard{background-position:50% 30%}
 dialog:has(.shot-discussion){max-width:min(94vw,812px)}
+dialog:has(.shot-gallery){max-width:min(94vw,730px,90dvh)}
 dialog:has(.shot-growth){max-width:min(94vw,688px)}
 .screen-head,.screen-head button{display:flex;align-items:center;gap:6px}
 .screen-head{background:white;justify-content:space-between;padding:0 68px 0 24px;min-height:66px;font-size:.94rem;color:var(--soft)}
@@ -204,21 +218,27 @@ dialog:has(.shot-growth){max-width:min(94vw,688px)}
 .screen-switch button[aria-pressed=true]{background:var(--ink);color:white}
 .screen-head button[aria-expanded=false] span:last-child,.screen-head button[aria-expanded=true] span:first-of-type{display:none}
 .screen-scroll{overflow:auto;background:#101010}
+.screen-scroll:has(.shot-gallery){background:#f9f9fc}
 .screen-scroll:focus-visible{outline-offset:-4px}
 .app-screen{width:100%;aspect-ratio:var(--capture);background-size:100% 100%;background-repeat:no-repeat}
 .shot-discussion{--capture:1208/610;--zoom-width:1208px}
+.shot-gallery{--capture:990/500;--zoom-width:min(1150px,205%)}
 .shot-cycle{--capture:804/800;--zoom-width:min(804px,188%)}
 .shot-growth{--capture:1200/920;--zoom-width:min(1200px,290%)}
 .shot-week{--capture:1200/820;--zoom-width:min(1200px,195%)}
 @media(min-width:850px){
- dialog:has(.shot-cycle,.shot-growth):not(:has([data-zoom][aria-expanded=true])){max-width:min(94vw,1020px)}
- #contents:has(.shot-cycle,.shot-growth):not(:has([data-zoom][aria-expanded=true])){
+ dialog:has(.shot-cycle,.shot-growth,.shot-gallery):not(:has([data-zoom][aria-expanded=true])){max-width:min(94vw,1020px)}
+ #contents:has(.shot-cycle,.shot-growth,.shot-gallery):not(:has([data-zoom][aria-expanded=true])){
   display:grid;grid-template-columns:55% 45%;align-items:center
  }
  #contents:has(.shot-growth):not(:has([data-zoom][aria-expanded=true])){grid-template-columns:59% 41%}
- #contents:has(.shot-cycle,.shot-growth):not(:has([data-zoom][aria-expanded=true])) .screen-head{padding-inline:22px}
- #contents:has(.shot-cycle,.shot-growth):not(:has([data-zoom][aria-expanded=true])) .detail-art{border-right:1px solid var(--line)}
- #contents:has(.shot-cycle,.shot-growth) .inside{padding:52px 30px 30px}
+ #contents:has(.shot-cycle,.shot-growth,.shot-gallery):not(:has([data-zoom][aria-expanded=true])) .screen-head{padding-inline:22px}
+ #contents:has(.shot-cycle,.shot-growth,.shot-gallery):not(:has([data-zoom][aria-expanded=true])) .detail-art{border-right:1px solid var(--line)}
+ #contents:has(.shot-cycle,.shot-growth,.shot-gallery) .inside{padding:52px 30px 30px}
+ .detail-art:has(.shot-gallery):has([data-zoom][aria-expanded=false]){
+  align-self:stretch;display:flex;flex-direction:column;background:linear-gradient(125deg,#eeedff,#dfdcf9);
+  & .screen-scroll{margin:auto 5%;border-radius:10px;box-shadow:0 3px 15px #4438971a}
+ }
 }
 dialog:has([data-zoom][aria-expanded=true]){max-width:min(96vw,1208px)}
 dialog:has(.shot-cycle):has([data-zoom][aria-expanded=true]){max-width:min(96vw,804px)}

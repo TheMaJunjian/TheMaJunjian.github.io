@@ -32,8 +32,12 @@ export function makeView(data, state) {
   const workLink=makers[0].projects.length===1?'#work/'+author.id+'/'+author.featured:'#works'
   const all = makers.flatMap(m=>m.projects.map(p=>({...p,a:m.author,key:m.author.id+'/'+p.id})))
   const find = key => all.find(p=>p.key===key)
-  // Only these captures use custom crops. Other covers keep the standard layout.
+  // Registered screenshots can be viewed full size from the project details.
   const screenInfo = {
+    'media/portfolio-gallery.webp': {
+      style:'gallery', full:true, label:t('广场首页','Gallery home'),
+      alt:t('作品广场的「发现创作者」页面。作者的简介和主页入口旁展示了圣诞礼物、白龙娘漫画和星页邮局。','The gallery shows a creator profile and portfolio links alongside Astra’s Christmas Gift, Late Nights with Astra and Starpage Post.')
+    },
     'media/cycle-order.webp': {
       style:'cycle', label:t('循环计时 · 示例','Timer example'),
       alt:t('环序正在执行四轮中的第二轮。雨声专注 25 分钟，海浪小憩 5 分钟，当前阶段还剩 14 分 30 秒。','CycleOrder is on round two of four, with 14:30 left. A 25-minute focus session with rain alternates with a five-minute break with waves.')
@@ -53,6 +57,7 @@ export function makeView(data, state) {
     const block = cls=>`<div aria-hidden="true" class="pic ${cls}">${p.cover && p.coverKey ? '' : '<b>'+esc([...p.title][0])+'</b>'}</div>`
     if (p.art==='books' && p.coverKey) return `<div aria-hidden="true" class="pic books"><i class="sheet ${p.bookKeys[0]}"></i><i class="sheet ${p.bookKeys[1]}"></i><i class="sheet ${p.coverKey}"></i></div>`
     const screen=screenFor(p)
+    if (screen?.full) return block('photo '+screen.style+'-thumb '+p.coverKey)
     if (screen) return `<div aria-hidden="true" class="pic screen-thumb ${screen.style}-thumb">
       <span class="app-bar ${p.coverKey}"></span><span class="app-focus ${p.coverKey}"></span></div>`
     if (p.coverKey) return block('photo '+p.art+' '+p.coverKey)

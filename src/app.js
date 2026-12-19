@@ -160,7 +160,8 @@
     const shot=scroller.querySelector('.app-screen:not([hidden])')
     // Open on the most relevant part of a large screenshot, especially on mobile.
     const [x,y]=shot.matches('.shot-growth') ? [.17,.67] :
-      shot.matches('.shot-week') ? [.25,.64] : shot.matches('.shot-cycle') ? [.711,.32] : [.5,.46]
+      shot.matches('.shot-week') ? [.25,.64] : shot.matches('.shot-cycle') ? [.711,.32] :
+      shot.matches('.shot-gallery') ? [.25,.46] : [.5,.46]
     scroller.tabIndex=zoom?0:-1
     scroller.scrollLeft=zoom?scroller.scrollWidth*x-scroller.clientWidth/2:0
     scroller.scrollTop=zoom?scroller.scrollHeight*y-scroller.clientHeight/2:0

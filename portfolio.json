@@ -185,6 +185,40 @@
       "related": [
         "gonglun"
       ]
+    },
+    {
+      "id": "portfolio-gallery",
+      "title": "作品广场",
+      "titleEn": "Open Portfolios",
+      "kind": "discuss",
+      "label": "作品集平台",
+      "labelEn": "Portfolio platform",
+      "summary": "看到喜欢的作品，就去逛逛作者的主页。你也可以动手做一份自己的作品集。",
+      "summaryEn": "Find a project you like and explore its creator’s portfolio. You can build one of your own, too.",
+      "details": "这份作品集也收录在广场里。下载模板，填上自己的作品介绍和链接，预览后就能导出独立主页。你可以申请收录，也可以去委托大厅找人一起创作。",
+      "detailsEn": "This portfolio is in the gallery, too. To make one of your own, download the template, add project descriptions and links, then preview and export your site. Apply for a listing or visit Requests to find collaborators.",
+      "action": "逛逛广场",
+      "actionEn": "Explore the gallery",
+      "url": "https://themajunjian.github.io/portfolio-gallery/",
+      "repo": "https://github.com/TheMaJunjian/portfolio-gallery",
+      "cover": "media/portfolio-gallery.webp",
+      "access": "web",
+      "links": [
+        {
+          "name": "制作自己的作品集",
+          "nameEn": "Make your portfolio",
+          "url": "https://themajunjian.github.io/portfolio-gallery/#join"
+        },
+        {
+          "name": "委托大厅",
+          "nameEn": "Requests",
+          "url": "https://themajunjian.github.io/portfolio-gallery/commissions/"
+        }
+      ],
+      "related": [
+        "starpage",
+        "gonglun"
+      ]
     }
   ]
 }

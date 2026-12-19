@@ -2,7 +2,7 @@
 
 [打开作品集](https://themajunjian.github.io/) · [公开作品清单](https://themajunjian.github.io/portfolio.json) · [作品广场](https://themajunjian.github.io/portfolio-gallery/) · [制作自己的作品集](https://themajunjian.github.io/portfolio-gallery/#join)
 
-从白龙娘 Astra 的漫画和北极邮局，到星页邮局、环序、天道酬勤、公论和个人平台数据导出。每个作品都提供使用入口，部分作品需要 AI、账号或本地安装。
+这里收录了白龙娘 Astra 的漫画与圣诞礼物、星页邮局、环序、天道酬勤、公论、个人平台数据导出和作品广场。每件作品都提供使用入口，部分作品需要 AI、账号或本地安装。
 
 ## 更新作品
 
@@ -23,4 +23,4 @@
 
 圣诞封面来自 [Astra 的圣诞礼物](https://github.com/AstraNorthPole/astra-santa)。漫画封面与三本样书的封面来自 [星页邮局](https://github.com/TheMaJunjian/starpage-post) 和 [白龙娘漫画](https://github.com/TheMaJunjian/astra-after-hours-comic)。
 
-[环序](https://github.com/TheMaJunjian/CycleOrder)、[天道酬勤](https://github.com/TheMaJunjian/TianDaoChouQin) 和 [公论](https://github.com/TheMaJunjian/public-opinion) 的界面截图使用示例数据。首页显示局部，详情可放大查看。更换截图时，请同步检查 `src/view.mjs` 中的图片说明和 `src/style.css` 中的取景位置。复用站点时，请更换为自己的文字、标识与图片。
+[环序](https://github.com/TheMaJunjian/CycleOrder)、[天道酬勤](https://github.com/TheMaJunjian/TianDaoChouQin) 和 [公论](https://github.com/TheMaJunjian/public-opinion) 的界面截图使用示例数据。[作品广场](https://github.com/TheMaJunjian/portfolio-gallery) 的封面取自广场载入本页清单后的创作者视图。截图可在详情中放大查看。更换截图时，请同步检查 `src/view.mjs` 中的图片说明和 `src/style.css` 中的取景位置。复用站点时，请更换为自己的文字、标识与图片。
