@@ -606,10 +606,60 @@ footer {
 .rack { display: grid; align-content: space-between; gap: 9px; padding: 15px; }
 .edge-title { justify-content: space-between; gap: 5px; }
 #installed { color: #bddeff; font-size: 17px; }
-.fittings { display: grid; gap: 9px; grid-template-columns: repeat(3, 1fr); }
-.fittings button { display: grid; justify-items: center; gap: 4px; padding: 7px 4px; }
-.fittings button:enabled { border-color: #a9d9ff; }
-.fittings button:disabled .plate { opacity: .76; }
+.plate-picker { grid-column: 1 / -1; display: grid; min-width: 0; gap: 10px; }
+.plate-tabs, .fittings { display: grid; gap: 6px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.plate-tabs {
+  grid-template-columns: repeat(5, minmax(0, 1fr)); background: #041834a8; border-radius: 12px;
+  padding: 4px; gap: 2px; box-shadow: inset 0 2px 4px #03132a8c, 0 1px #78bfff38;
+}
+.plate-tabs button[data-category] {
+  position: relative; background: transparent; border: 0; border-radius: 8px;
+  color: #b7d5f1; padding: 9px 0; font-size: 17px; box-shadow: none; white-space: nowrap;
+}
+.plate-tabs button[data-category][aria-pressed="true"] {
+  color: #fff0b5; background: linear-gradient(#855529, #492938);
+  box-shadow: inset 0 0 0 2px #f9ca67, inset 0 4px 8px #ffd78138;
+}
+.plate-tabs .in-stock:not([aria-pressed="true"])::after {
+  content: ""; width: 6px; height: 6px; position: absolute; background: #6effdc;
+  top: 3px; right: 3px; border-radius: 50%; box-shadow: 0 0 6px #55ecd285;
+}
+.fittings:has([data-family="special"]:not([hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fittings button[data-family] {
+  display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; gap: 5px;
+  padding: 8px 2px 5px; border-color: #71b2db;
+}
+.fittings .plate { width: min(100%, 61px); min-width: 0; }
+.fittings button[data-family].unavailable {
+  background: #102848; border-color: #3a587b; box-shadow: inset 0 2px 3px #03163161;
+}
+.fittings .unavailable .plate { opacity: .79; }
+.fittings button[data-family].equipped { border-color: #51d9c3; background: linear-gradient(#225865, #113b50); }
+.fittings .equipped small { color: #99ffe5; font-weight: 700; }
+.fittings button[data-family][aria-pressed="true"] {
+  background: linear-gradient(#76522e, #3b2634); border-color: #ffdc77;
+  box-shadow: inset 0 1px #fff0c3a3, 0 0 9px #ffa5174a;
+}
+.fittings [aria-pressed="true"] .plate { opacity: 1; }
+.fittings [aria-pressed="true"] small { color: #fff0b0; }
+.board-detail {
+  display: grid; gap: 8px; padding: 11px; background: linear-gradient(120deg,#173957,#0d2848);
+  border-radius: 13px; box-shadow: inset 0 0 0 1px #669cc94f;
+}
+.board-copy { display: grid; gap: 3px; text-align: left; line-height: 1.35; }
+.board-copy > div { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
+.board-copy b { color: #ffe59d; font-size: 18px; }
+.board-copy em { color: #b9d9f4; font-size: 15px; font-style: normal; }
+.board-copy small { display: block; }
+.board-copy .property { min-height: 2.7em; color: #e6f2ff; }
+.board-copy .cold { color: #99f1dc; }
+.board-detail button.equip { min-height: 45px; font-size: 20px; }
+.board-detail button.equip:enabled {
+  color: #462006; border-color: #ffe49a; text-shadow: 0 1px #ffe697;
+  background: linear-gradient(#ffdf7d, #ffae26 55%, #f68f13);
+  box-shadow: inset 0 2px #fff1c5, 0 3px #8d4315, 0 4px 5px #03132c;
+}
+.plating .plate-tabs button { font-size: 19px; }
 .plate {
   font: 800 24px/1.1 var(--digits); padding: 2px 0; display: grid; place-items: center;
   width: 61px; border-radius: 10px; color: #fff; text-shadow: 0 2px 2px #091124;
@@ -618,10 +668,12 @@ footer {
 #sides .multiply-2, .multiply-2 { background: linear-gradient(#be6bff, #6131a8); border-color: #e9bfff; }
 #sides .multiply-3, .multiply-3 { background: linear-gradient(#f6b033, #be4c0c); border-color: #ffe890; }
 #sides .multiply-4, .multiply-4 { background: linear-gradient(#fe725f, #b72548); border-color: #ffc69c; }
+#sides .multiply-5, .multiply-5 { background: linear-gradient(#fd5397, #83255e); border-color: #ffceeb; }
+#sides .subtract, .plate.subtract { background: linear-gradient(#219ab1, #184578); border-color: #92e6ff; }
+#sides .divide, .plate.divide { background: linear-gradient(#3ba294, #10605b); border-color: #86ffd9; }
 #sides .add, .add { background: linear-gradient(#259bdd, #17429f); border-color: #78fbff; }
 .rack-actions { gap: 9px; }
 .rack-actions button { flex: 1; font-size: 17px; padding: 8px 0; }
-#source { text-align: left; line-height: 1.45; }
 #fabricate { gap: 16px; justify-content: space-between; }
 #lengths, #assemble { display: flex; flex: 1; gap: 6px; }
 #fabricate button { flex: 1; font-size: 18px; padding: 10px 0; white-space: nowrap; }
@@ -640,6 +692,15 @@ footer {
 .portrait .frames small { margin-right: 10px; }
 .portrait .layout { grid-template-columns: 1.12fr 1fr; gap: 9px; }
 .portrait .rack { padding: 11px; gap: 10px; }
+@media (min-aspect-ratio: 3/5) {
+  .portrait .fittings .plate { font-size: 20px; }
+  .portrait .fittings small { font-size: 14px; }
+  .portrait .fittings { gap: 5px; }
+  .portrait .plate-tabs button[data-category] { font-size: 16px; }
+  .portrait .board-copy em { font-size: 14px; }
+  .portrait .board-copy .cold { min-height: 2.7em; }
+  .portrait .board-copy b { font-size: 17px; }
+}
 .portrait #sides .plate { font-size: 21px; }
 .portrait #trial b { font-size: 17px; }
 .portrait #sides .pin::before, .portrait #sides .plate::after {
@@ -652,12 +713,22 @@ footer {
 @media (max-aspect-ratio: 3/5) {
   .portrait .bench { gap: 11px; }
   .portrait .layout { grid-template-columns: 1fr; }
-  .portrait #model { max-width: 377px; }
+  .portrait #model { max-width: 326px; }
   .portrait #sides .plate { font-size: 27px; }
   .portrait .rack { grid-template-columns: 1fr 1fr; align-items: center; gap: 8px 16px; padding-inline: 14px; }
-  .portrait .fittings { grid-template-columns: repeat(6, 1fr); grid-column: 1 / -1; }
+  .portrait .plate-tabs button[data-category] { font-size: 20px; padding-block: 11px; }
+  .portrait .plate-picker { gap: 9px; }
+  .portrait .fittings { gap: 11px; }
+  .portrait .fittings button[data-family] { padding-block: 9px 6px; }
+  .portrait .fittings .plate { width: 77px; font-size: 26px; }
+  .portrait .fittings small, .portrait .board-copy em { font-size: 18px; }
+  .portrait .board-detail { grid-template-columns: 1fr 119px; align-items: center; gap: 11px; padding: 12px 14px; }
+  .portrait .board-detail .equip { min-height: 74px; font-size: 23px; }
+  .portrait .board-copy small { font-size: 19px; }
+  .portrait .board-copy { gap: 1px; }
+  .portrait .board-copy .property { align-self: center; display: flex; align-items: center; }
+  .portrait .board-copy b { font-size: 20px; }
   .portrait .rack-actions { grid-area: 1/2; }
-  .portrait #source { grid-column: 1 / -1; text-align: center; }
   .portrait #draftNote { font-size: 19px; }
   .portrait #trial b { font-size: 21px; }
   .portrait #trial { margin-top: -9px; }
@@ -838,7 +909,6 @@ footer {
 #sides .cool, .plate.cool { background: linear-gradient(#229d90, #085563); border-color: #76ffe3; }
 #sides .swing, .plate.swing { background: linear-gradient(#da68a7, #9c2856); border-color: #ffbddf; }
 #sides .risk, .plate.risk { background: linear-gradient(#ee9d39, #913818); border-color: #ffdf7e; }
-#source { min-height: 4.3em; }
 .builder, .training, .plating { display: grid; gap: 12px; line-height: 1.38; font-size: 19px; }
 .build-grid { display: grid; grid-template-columns: 1.12fr 1fr; gap: 14px; }
 .build-pad {
@@ -901,6 +971,7 @@ footer {
 .plate-grid article > div { display: flex; align-items: center; gap: 11px; }
 .plate-grid .plate { width: 54px; font-size: 21px; }
 .plate-grid em { color: #a9eeff; margin-left: auto; font: 700 18px var(--digits); }
+.plate-grid small { min-height: 2.76em; }
 .plate-grid strong { color: #a1ffdf; font-size: 16px; }
 .plate-grid button { font-size: 17px; padding: 7px; }
 .plate-grid .locked .plate { opacity: .8; }
@@ -916,9 +987,8 @@ footer {
 @media (max-aspect-ratio: 3/5) {
   .portrait #trial b { min-width: 215px; }
   .portrait #trial button { min-width: 51px; min-height: 46px; }
-  .portrait #source { min-height: 2.9em; font-size: 18px; }
   .portrait .build-grid { grid-template-columns: 1fr; }
-  .portrait #benchMap { max-width: 466px; }
+  .portrait #benchMap { max-width: 368px; }
   .portrait .build-tray { grid-template-columns: 1fr 1fr; gap: 11px 18px; }
   .portrait .build-tray .edge-title { font-size: 19px; }
   .portrait .build-tray .edge-title:first-child, .portrait #plankShelf { grid-column: 1 / -1; }
@@ -927,6 +997,7 @@ footer {
   .portrait .build-tray .edge-title button { font-size: 18px; padding: 8px 12px; }
   .portrait .commit-plan button { padding-block: 16px; }
   .portrait .plate-grid article { padding: 13px; gap: 10px; }
+  .portrait .plate-grid small, .portrait .plate-grid strong { font-size: 18px; }
   .portrait .plate-grid button { font-size: 18px; padding-block: 12px; }
   .portrait [data-stat] { padding-block: 23px; }
   .portrait .stat-info > div:first-child { flex-wrap: wrap; gap: 4px; }
@@ -952,7 +1023,10 @@ footer {
   [data-upgrade] { min-width: 129px; }
   .speed-dial { font-size: 18px; }
   #trainNote { align-self: center; }
-  .plate-grid { grid-template-columns: repeat(3, 1fr); }
+  .plate-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .plate-grid article > div { gap: 7px; }
+  .plate-grid article b { font-size: 17px; }
+  .plate-grid:has([data-family="special"]:not([hidden])) { grid-template-columns: repeat(3, 1fr); }
   .plate-grid article { padding-block: 8px; }
   .plating { gap: 7px; }
 }
@@ -1767,22 +1841,53 @@ globalThis.siegeFortMaps = {
     return customShape(vertices.map(vertex => ({ x: (vertex.x - cx) * scale, y: (vertex.y - cy) * scale })));
   }
   const { faces, apothem } = shapes[6];
-  const boardTypes = [8, 12, 'cool', 'swing', 'risk', -2];
-  const plateNames = { 8: '增量板', 12: '重装板', cool: '逆转板', swing: '变动加减板', risk: '变动乘除板', '-2': '倍乘板' };
-  const boardLabels = { cool: '−3', loss3: '−3', loss2: '−2', loss1: '−1', swing: '±', risk: '×÷', half: '÷2', third: '÷3' };
-  const boardLabel = value => boardLabels[value] ?? (value < 0 ? '×' + -value : '+' + value);
-  const boardHelp = {
-    8: '稳定补充 8 发。',
-    12: '一次补充 12 发，适合打底。',
-    cool: '−3 → −2 → −1，每碰降温 2%，随后本炮转为 ×2。归零打空。',
-    swing: '随机 +6、+10、+14 或 −3。扣弹时降温 2%。',
-    risk: '随机 ×2、×3、÷2 或 ÷3。向下取整，归零打空。',
-    '-2': '每次生效时将当前弹量翻倍。'
+  const plateGroups = [
+    { key: 'add', name: '加法', types: [8, 10, 12, 16] },
+    { key: 'subtract', name: '减法', types: ['loss1', 'loss2', 'loss4', 'loss8'] },
+    { key: 'multiply', name: '乘法', types: [-2, -3, -4, -5] },
+    { key: 'divide', name: '除法', types: ['half', 'third', 'quarter', 'fifth'] },
+    { key: 'special', name: '特殊', types: ['cool', 'swing', 'risk'] }
+  ];
+  const boardTypes = plateGroups.flatMap(group => group.types);
+  const plateNames = {
+    8: '增量板', 10: '扩流板', 12: '重装板', 16: '聚能板',
+    loss1: '微风板', loss2: '清泉板', loss4: '寒霜板', loss8: '冰川板',
+    '-2': '倍乘板', '-3': '三重板', '-4': '四重板', '-5': '五重板',
+    half: '折半板', third: '三分板', quarter: '四分板', fifth: '五分板',
+    cool: '逆转板', swing: '变动加减板', risk: '变动乘除板'
   };
-  // Cooldown duration, interim gain, tuned interim gain. The starter plates are not collectible.
+  const losses = { loss1: 1, loss2: 2, loss3: 3, loss4: 4, loss8: 8 };
+  const divisors = { half: 2, third: 3, quarter: 4, fifth: 5 };
+  const costOfHit = value => losses[value] || 0;
+  const divides = value => Object.hasOwn(divisors, value);
+  const boardLabels = { cool: '−3', swing: '±', risk: '×÷' };
+  function boardLabel(value) {
+    if (costOfHit(value)) return '−' + losses[value];
+    if (divides(value)) return '÷' + divisors[value];
+    return boardLabels[value] ?? (value < 0 ? '×' + -value : '+' + value);
+  }
+  // Only direct hits on the fixed types vent this amount. Special rolls use
+  // their own rules even when the face happens to show the same operation.
+  const venting = { loss1: 1, loss2: 2, loss4: 3, loss8: 4, half: 3, third: 4, quarter: 5, fifth: 6 };
+  const boardHelp = {
+    cool: '依次 −3、−2、−1，各降温 2%，随后变为 ×2。',
+    swing: '随机 +6、+10、+14 或 −3。扣弹降温 2%。',
+    risk: '随机 ×2、×3、÷2 或 ÷3，除法向下取整。'
+  };
+  for (const value of boardTypes) {
+    if (value > 0) boardHelp[value] = '增加 ' + value + ' 发光弹。';
+    else if (value < 0) boardHelp[value] = '仓内弹量变为原来的 ' + -value + ' 倍。';
+    else if (costOfHit(value)) boardHelp[value] = '扣 ' + losses[value] + ' 发，降温 ' + venting[value] + '%。归零打空。';
+    else if (divides(value)) boardHelp[value] = '弹量 ÷' + divisors[value] + ' 向下取整，降温 ' + venting[value] + '%。归零打空。';
+  }
+  // Cooldown duration, interim gain, tuned interim gain. Starter plates are not collectible.
   const plateProfiles = {
     4: [0, 4], 5: [1, 3], 6: [2, 4], 7: [3, 5],
-    8: [2, 5, 7], 12: [4, 6, 9], cool: [3, 2, 4], swing: [2, 3, 6], risk: [3, 0, 2], '-2': [5, 1, 3]
+    8: [2, 5, 7], 10: [3, 5, 8], 12: [4, 6, 9], 16: [6, 4, 8],
+    loss1: [5, 2, 4], loss2: [6, 3, 5], loss4: [7, 4, 7], loss8: [9, 6, 9],
+    '-2': [5, 1, 3], '-3': [8, 1, 2], '-4': [11, 0, 2], '-5': [14, 0, 1],
+    half: [6, 2, 4], third: [8, 3, 6], quarter: [10, 4, 7], fifth: [12, 5, 8],
+    cool: [3, 2, 4], swing: [2, 3, 6], risk: [3, 0, 2]
   };
   const platePrices = [2, 4];
   function plateProfile(type, ranks = {}) {
@@ -1793,13 +1898,34 @@ globalThis.siegeFortMaps = {
   function cooldownText(type, ranks) {
     const { turns, cold } = plateProfile(type, ranks);
     if (!turns) return '无冷却';
-    return (type === 'cool' ? '翻倍后' : '') + '冷却 ' + turns + ' 碰，期间' + (cold ? ' +' + cold : '不增弹') +
-      (type === 'cool' ? ' 并散热' : '');
+    if (type === 'cool') return '翻倍后冷却 ' + turns + ' 碰，+' + cold + ' 降温 2%';
+    return '冷却 ' + turns + ' 碰，期间' + (cold ? ' +' + cold : '不增弹');
   }
   const variableBoard = value => value === 'swing' || value === 'risk';
-  const costOfHit = value => ({ loss3: 3, loss2: 2, loss1: 1 })[value] || 0;
-  const divides = value => value === 'half' || value === 'third';
-  const boardBag = [8, 8, 8, 8, 8, 12, 12, 12, 'cool', 'cool', 'swing', 'swing', 'swing', 'risk', 'risk', -2];
+  // Four shuffled bags keep fixed multipliers at one per 16 drops while
+  // guaranteeing a full rotation of all collectible types across 64 draws.
+  function shuffled(items) {
+    const copy = items.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+  const commonBoards = [8, 8, 10, 12, 12, 16, 'loss1', 'loss2', 'loss4', 'loss8', 'cool', 'swing', 'risk'];
+  const fixedMultipliers = plateGroups.find(group => group.key === 'multiply').types;
+  const fixedDivisors = plateGroups.find(group => group.key === 'divide').types;
+  const bagSize = commonBoards.length + 3;
+  function boardPool() {
+    const multipliers = shuffled(fixedMultipliers);
+    const pool = [];
+    for (let i = 0; i < multipliers.length; i += 2) {
+      const division = shuffled(fixedDivisors);
+      pool.push(...shuffled([...commonBoards, multipliers[i], division[0], division[1]]),
+        ...shuffled([...commonBoards, multipliers[i + 1], division[2], division[3]]));
+    }
+    return pool;
+  }
   const rolls = { swing: [6, 10, 14, 'loss3'], risk: [-2, -2, -3, 'half', 'third'] };
 
   // Use a separate stream per plate. Reading a trajectory never spends a roll.
@@ -1820,7 +1946,7 @@ globalThis.siegeFortMaps = {
   function gainAtWall(walls, state, wall, count, capacity) {
     const value = boardAt(walls[wall], state, wall);
     let total;
-    if (divides(value)) total = Math.floor(count / (value === 'half' ? 2 : 3));
+    if (divides(value)) total = Math.floor(count / divisors[value]);
     else if (costOfHit(value)) total = count - costOfHit(value);
     else total = value < 0 ? count * -value : count + value;
     const cooling = state.cooldown[wall] > 0;
@@ -1831,8 +1957,8 @@ globalThis.siegeFortMaps = {
     const converter = walls[wall] === 'cool';
     if (!cooling && (!converter || value === -2)) state.cooldown[wall] = plateProfile(walls[wall], state.ranks).turns;
     const flipped = converter && !cooling && state.turns[wall] === 3;
-    const cooled = !!costOfHit(value) || (converter && cooling);
-    return { value, total: clamp(total, 0, capacity), cooled, flipped, cooling, overflow: total > capacity };
+    const relief = cooling ? (converter ? 2 : 0) : venting[walls[wall]] ?? (costOfHit(value) ? 2 : 0);
+    return { value, total: clamp(total, 0, capacity), relief, cooled: relief > 0, flipped, cooling, overflow: total > capacity };
   }
 
   // Project the permanent bonus locally. Only a live collision can upgrade the cannon.
@@ -1847,8 +1973,8 @@ globalThis.siegeFortMaps = {
     return point.exitBonus && !point.caught ? point.total + '+' + point.exitBonus : String(point.total);
   }
   // Use the same heat rule for the preview and physical contact, measured at the point of impact.
-  function afterContact(heat, cooled, contactHeat) {
-    return cooled ? Math.max(0, heat - 2) : heat + contactHeat;
+  function afterContact(heat, relief, contactHeat) {
+    return relief ? Math.max(0, heat - relief) : heat + contactHeat;
   }
   const damageStep = 20;
   const heatPenalty = 4;
@@ -2036,7 +2162,9 @@ globalThis.siegeFortMaps = {
       this.cleared = levels.map((level, index) => saved?.cleared?.[index] === true);
       this.owned = Object.fromEntries(boardTypes.map(value => [value, bounded(saved?.owned?.[value], 8)]));
       this.plateRanks = Object.fromEntries(boardTypes.map(value => [value, bounded(saved?.plateRanks?.[value], platePrices.length)]));
-      this.bag = Array.isArray(saved?.bag) ? saved.bag.slice(0, boardBag.length).filter(value => boardTypes.includes(value)) : [];
+      // A cycle is a full four-bag rotation. Start it at the next drop, independent of any earlier six-type bag.
+      const cycle = saved?.dropCycle;
+      this.dropCycle = Array.isArray(cycle) ? cycle.slice(0, bagSize * fixedMultipliers.length).filter(value => boardTypes.includes(value)) : [];
       const stored = customShape(saved?.vertices);
       this.built = Boolean(saved?.built && stored && stored.count <= this.maxSides);
       this.custom = stored && stored.count <= this.maxSides ? stored : assemble(starterLengths);
@@ -2059,7 +2187,7 @@ globalThis.siegeFortMaps = {
     toJSON() {
       return { reserve: this.reserve, exitBonus: this.exitBonus, supplyDay: this.supplyDay, seals: this.seals, starterBoard: this.starterBoard,
         boardMisses: this.boardMisses, sealMisses: this.sealMisses, condition: this.condition, gears: this.gears, ranks: this.ranks, speedStep: this.speedStep, cleared: this.cleared, owned: this.owned,
-        plateRanks: this.plateRanks, built: this.built, bag: this.bag, key: this.key, plans: this.plans, lengths: this.lengths, vertices: this.custom.vertices };
+        plateRanks: this.plateRanks, built: this.built, dropCycle: this.dropCycle, key: this.key, plans: this.plans, lengths: this.lengths, vertices: this.custom.vertices };
     }
 
     value(key, rank = this.ranks[key]) {
@@ -2227,14 +2355,8 @@ globalThis.siegeFortMaps = {
     }
 
     drawBoard() {
-      if (!this.bag.length) {
-        this.bag = boardBag.slice();
-        for (let i = this.bag.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]];
-        }
-      }
-      return this.bag.pop();
+      if (!this.dropCycle.length) this.dropCycle = boardPool();
+      return this.dropCycle.pop();
     }
 
     addBoard(value) {
@@ -2698,7 +2820,7 @@ globalThis.siegeFortMaps = {
           path.length = index + 1;
           break;
         }
-        heat = afterContact(heat, gain.cooled, this.contactHeat);
+        heat = afterContact(heat, gain.relief, this.contactHeat);
         if (heat >= 100) {
           path.length = index;
           break;
@@ -2710,7 +2832,7 @@ globalThis.siegeFortMaps = {
 
     bounce(wall, remaining = 0) {
       const original = this.ammo;
-      const { value, total: count, cooled, flipped, overflow } = gainAtWall(this.walls, this.boardState, wall, original, this.capacity);
+      const { value, total: count, relief, cooled, flipped, overflow } = gainAtWall(this.walls, this.boardState, wall, original, this.capacity);
       this.bounces++;
       this.stats.bounces++;
       if (overflow) {
@@ -2718,7 +2840,7 @@ globalThis.siegeFortMaps = {
         this.workshop.upgradeExit();
       }
       const rest = remaining * this.heatRate;
-      if (count) this.heat = afterContact(this.heat - rest, cooled, this.contactHeat) + rest;
+      if (count) this.heat = afterContact(this.heat - rest, relief, this.contactHeat) + rest;
       this.loaded = count;
       const visible = Math.max(0, Math.min(count, visibleLimit) - 1);
       if (this.orbs.length > visible) this.orbs.length = visible;
@@ -2728,7 +2850,7 @@ globalThis.siegeFortMaps = {
         this.orbs.push({ x: this.core.x, y: this.core.y, vx: speed * Math.cos(angle), vy: speed * Math.sin(angle), radius: 4 });
       }
       this.stats.peak = Math.max(this.stats.peak, count);
-      this.emit('bounce', { x: this.core.x, y: this.core.y, value, wall, count, cooled, flipped, overflow, gain: count - original });
+      this.emit('bounce', { x: this.core.x, y: this.core.y, value, wall, count, relief, cooled, flipped, overflow, gain: count - original });
     }
 
     #empty() {
@@ -2980,7 +3102,7 @@ globalThis.siegeFortMaps = {
     }
   }
 
-  globalThis.Siege = { Battle, Workshop, supplies, ammoTypes, defenseFor, towerDesigns, fortressDesign, endlessIndex, sectionSize, launchDirection, upgrades, shapes, assemble, customShape, boardTypes, plateNames, boardHelp, boardAt, initialBoards, gainAtWall, variableBoard, divides, costOfHit, platePrices, plateProfile, cooldownText, boardLabel, damageStep, heatPenalty, levels, towerStart, dailyLevel, faces, chamber, cannon, crystal, rotary, wrapAngle, bearing, boundary, keep, DEG, STEP, apothem,
+  globalThis.Siege = { Battle, Workshop, supplies, ammoTypes, defenseFor, towerDesigns, fortressDesign, endlessIndex, sectionSize, launchDirection, upgrades, shapes, assemble, customShape, boardTypes, plateGroups, plateNames, boardHelp, boardAt, initialBoards, gainAtWall, variableBoard, divides, costOfHit, platePrices, plateProfile, cooldownText, boardLabel, damageStep, heatPenalty, levels, towerStart, dailyLevel, faces, chamber, cannon, crystal, rotary, wrapAngle, bearing, boundary, keep, DEG, STEP, apothem,
     clamp, muzzle, previewBounces, previewCount, packetPayload, payloadBand, trajectory, shotVector, randomStream, LaunchGesture };
 })();
 
@@ -3194,6 +3316,7 @@ globalThis.siegeFortMaps = {
     const colors = cooling ? ['#5e728f','#32425b','#cdefff','#9cb2cd']
       : Siege.costOfHit(value) ? ['#ff7851','#a02150','#fffadd','#ffcf8a']
       : Siege.divides(value) ? ['#ff9b45','#9b2333','#ffffff','#ffdb9f']
+      : value <= -4 ? ['#ff758c','#ac204e','#fffadd','#ffc7ca']
       : value === -3 ? ['#ffb515','#a3420d','#fffadd','#ffd56c']
       : value < 0 ? ['#bb65ff','#5416a0','#ffffff','#f6acff']
       : ['#0dbeaf','#005469','#e0fff5','#65ffdf'];
@@ -3779,7 +3902,7 @@ globalThis.siegeFortMaps = {
         const flash = effects.flashes[wall];
         const value = game.value(wall);
         const color = links ? '#fff098' : danger ? '#ff6a43' : game.cooldown[wall] ? '#81b0e6' :
-          value === -2 ? '#d889ff' : value === -3 ? '#ffd857' : Siege.divides(value) || Siege.costOfHit(value) ? '#ff9378' : '#3dfaff';
+          value <= -4 ? '#ff8294' : value === -2 ? '#d889ff' : value === -3 ? '#ffd857' : Siege.divides(value) || Siege.costOfHit(value) ? '#ff9378' : '#3dfaff';
         ctx.shadowBlur = 10 + flash * 9;
         ctx.shadowColor = color;
         ctx.fillStyle = flash ? '#fff' : color;
@@ -3990,7 +4113,7 @@ globalThis.siegeFortMaps = {
         const posY = chamber.y + data.y;
         const bonus = data.value < 0;
         const loss = data.gain < 0;
-        const color = loss ? 'red' : data.overflow || data.value === -3 ? 'gold' : bonus ? 'magenta' : 'cyan';
+        const color = loss ? 'red' : data.overflow || data.value <= -3 ? 'gold' : bonus ? 'magenta' : 'cyan';
         this.flashes[data.wall] = 1;
         this.burst(posX, posY, color, bonus ? 26 : 11, 154, true);
         this.ring(posX, posY, loss ? '#ff8762' : bonus || data.overflow ? '#ffe8a6' : '#6ffaff', bonus ? 64 : 31, .28);
@@ -4005,7 +4128,7 @@ globalThis.siegeFortMaps = {
         }
         if (data.count && (data.gain || data.cooled)) {
           const amount = loss ? '−' + -data.gain : data.gain ? '+' + data.gain : '';
-          const label = data.flipped ? amount + ' → ×2' : (amount + (data.cooled ? ' 散热' : '')).trim();
+          const label = data.flipped ? amount + ' → ×2' : (amount + (data.cooled ? ' 降温' + data.relief + '%' : '')).trim();
           this.labels.push({
             x, y: data.overflow ? y + 39 : y, age: 0, duration: .65,
             text: label, color: data.flipped || bonus ? '#ffe777' : loss ? '#ffaf87' : '#b2ffff',
@@ -5818,12 +5941,12 @@ globalThis.siegeFortMaps = {
   <script>
 (() => {
   'use strict';
-  const { boardTypes, boardLabel, boardHelp, Blueprint, DEG, clamp } = Siege;
+  const { boardLabel, Blueprint, DEG, clamp } = Siege;
   const sizeName = n => ['短板', '中板', '长板'][n - 8] + ' ' + n;
   const center = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
   const format = n => Number(n.toFixed(2));
 
-  function builderPanel(host, shop, change, done, plateClass) {
+  function builderPanel(host, shop, change, done, platePicker) {
     const model = shop.draft ??= new Blueprint(shop);
     const find = name => host.querySelector(name);
     const all = name => [...host.querySelectorAll(name)];
@@ -5837,9 +5960,8 @@ globalThis.siegeFortMaps = {
         '%"></i>' + sizeName(n) + '</button>').join('') + '</div>' +
       '<div class="edge-title"><b id="plankInfo"></b><button id="discard">拆下</button></div>' +
       '<div class="turn-tools"><button data-turn="-15">↶ 左转 15°</button><button data-turn="15">↷ 右转 15°</button></div>' +
-      '<div class="edge-title"><b>反射板</b><button id="stockBoard">使用原装</button></div>' +
-      '<div class="fittings build-fittings">' + boardTypes.map((type, i) => '<button data-fitting="' + i + '"><span class="plate ' +
-        plateClass(type) + '">' + boardLabel(type) + '</span><small></small></button>').join('') + '</div></section></div>' +
+      '<div class="edge-title"><b id="draftInstalled">反射板</b><button id="stockBoard">使用原装</button></div>' +
+      '<div class="plate-picker"></div></section></div>' +
       '<div class="build-tools"><button id="undoPlan">撤销</button><button id="clearPlan">清空</button>' +
       '<button id="arrangePlan" title="按放板顺序和板长重新排成凸多边形">均匀排布</button>' +
       '<button id="joinPlan">合拢缺口</button></div>' +
@@ -5849,6 +5971,17 @@ globalThis.siegeFortMaps = {
     const map = find('#benchMap');
     let view = { x: 0, y: 0, scale: 30 };
     let drag;
+    const renderPicker = platePicker(find('.plate-picker'), shop, {
+      draft: true,
+      target: () => model.current?.plate,
+      left: type => model.left(type),
+      equip(type) {
+        if (!drag && model.install(type)) {
+          refresh('草稿第 ' + (model.selected + 1) + ' 块已装备 ' + boardLabel(type) + '，保存后应用。');
+        }
+      },
+      change
+    });
 
     function fit() {
       const points = model.boards.flatMap(b => [b.a, b.b]);
@@ -5936,16 +6069,9 @@ globalThis.siegeFortMaps = {
       for (const button of all('[data-plank]')) button.disabled = model.length >= model.limit;
       for (const button of all('[data-turn], #discard, #clearPlan')) button.disabled = !model.current;
       find('#stockBoard').disabled = !model.current?.plate;
-      for (const button of all('[data-fitting]')) {
-        const value = boardTypes[button.dataset.fitting];
-        const left = model.left(value);
-        const installed = model.current?.plate === value;
-        const title = installed ? '已装' : left ? '可用 ' + left : shop.owned[value] ? '已用完' : '未获得';
-        button.querySelector('small').textContent = title;
-        button.disabled = !model.current || installed || !left;
-        button.title = boardHelp[value] + ' ' + Siege.cooldownText(value, shop.plateRanks);
-        button.setAttribute('aria-label', '拼仓安装 ' + boardLabel(value) + ' 板，' + title);
-      }
+      find('#draftInstalled').textContent = !model.current ? '反射板' :
+        model.current.plate ? '已装 ' + boardLabel(model.current.plate) : '原装板';
+      renderPicker();
       find('#undoPlan').disabled = model.history.length === 0;
       find('#arrangePlan').disabled = model.length < 3;
       find('#joinPlan').disabled = !!trace.shape || !trace.order;
@@ -6044,10 +6170,7 @@ globalThis.siegeFortMaps = {
         if (event.detail !== 0) return;
         model.add(Number(data.plank));
       } else if (data.turn) model.rotate(Number(data.turn) * DEG);
-      else if (data.fitting !== undefined) {
-        const value = boardTypes[data.fitting];
-        if (model.install(value)) note = boardHelp[value];
-      } else if (button.id === 'stockBoard') model.install(0);
+      else if (button.id === 'stockBoard') model.install(0);
       else if (button.id === 'clearPlan') model.remove(true);
       else if (button.id === 'discard') model.remove();
       else if (button.id === 'undoPlan') model.undo();
@@ -6072,11 +6195,105 @@ globalThis.siegeFortMaps = {
 (() => {
   'use strict';
 
-  const { shapes, boardTypes, boardLabel, boardHelp, boardAt, initialBoards, plateProfile, platePrices, cooldownText, variableBoard, upgrades, damageStep, heatPenalty } = Siege;
+  const { shapes, boardTypes, plateGroups, plateNames, boardLabel, boardHelp, boardAt, initialBoards, plateProfile, platePrices, cooldownText, variableBoard, upgrades, damageStep, heatPenalty } = Siege;
   const badges = [3, 4, 5, 6, 8, 'custom'];
   const labels = { 3: '三角形', 4: '正方形', 5: '五边形', 6: '六边形', 8: '八边形', custom: '自由拼仓' };
   const sizes = ['短板', '中板', '长板'];
-  const plateClass = value => value < 0 ? 'multiply-' + -value : typeof value === 'string' ? value : 'add';
+  const plateClass = value => value < 0 ? 'multiply-' + -value : Siege.divides(value) ? 'divide' :
+    Siege.costOfHit(value) ? 'subtract' : typeof value === 'string' ? value : 'add';
+  const groupFor = type => plateGroups.find(group => group.types.includes(type));
+  const groupTabs = () => '<div class="plate-tabs" role="group" aria-label="反射板分类">' +
+    plateGroups.map(group => '<button data-category="' + group.key + '">' + group.name + '</button>').join('') + '</div>';
+
+  function showGroup(host, group, available) {
+    for (const button of host.querySelectorAll('[data-category]')) {
+      const family = plateGroups.find(item => item.key === button.dataset.category);
+      button.setAttribute('aria-pressed', family === group);
+      const has = family.types.some(type => available(type) > 0);
+      button.classList.toggle('in-stock', has);
+      button.setAttribute('aria-label', family.name + '，' + family.types.length + ' 种' + (has ? '，有可用板' : ''));
+    }
+    for (const item of host.querySelectorAll('[data-family]')) item.hidden = item.dataset.family !== group.key;
+  }
+
+  // The rack and the draft use different inventories. Browsing either one is
+  // read-only, and eligibility is checked again on the explicit equip action.
+  function platePicker(host, shop, { draft = false, target, original, left, equip, change }) {
+    const field = draft ? 'fitting' : 'plate';
+    const find = selector => host.querySelector(selector);
+    host.innerHTML = groupTabs() +
+      '<div class="fittings" role="group" aria-label="点选反射板查看属性">' + boardTypes.map((type, i) =>
+        '<button data-' + field + '="' + i + '" data-family="' + groupFor(type).key + '"><span class="plate ' +
+        plateClass(type) + '">' + boardLabel(type) + '</span><small></small></button>').join('') + '</div>' +
+      '<div class="board-detail"><div class="board-copy" aria-live="polite">' +
+      '<div><b></b><em></em></div><small class="property"></small><small class="cold"></small></div>' +
+      '<button class="equip" id="' + (draft ? 'equipFitting' : 'equipBoard') + '">装备</button></div>';
+    const buttons = [...host.querySelectorAll('[data-' + field + ']')];
+    const action = find('.equip');
+    const label = find('.board-copy b');
+    const stock = find('.board-copy em');
+    const detail = find('.property');
+    const cooldown = find('.cold');
+    const canEquip = type => type != null && target() != null && type !== target() && left(type) > 0;
+    let group, selected;
+    function render(reset = false) {
+      const current = target();
+      if (reset || !group) {
+        selected = current || null;
+        group = groupFor(selected) || plateGroups.find(g => g.types.some(t => left(t) > 0)) || plateGroups[0];
+      }
+      showGroup(host, group, left);
+      for (const [i, button] of buttons.entries()) {
+        const type = boardTypes[i];
+        const amount = left(type);
+        const installed = type === current;
+        const state = installed ? '已装备' : amount ? '可用 ' + amount : shop.owned[type] ? '已用完' : '未获得';
+        button.classList.toggle('unavailable', !installed && !amount);
+        button.classList.toggle('equipped', installed);
+        button.setAttribute('aria-pressed', selected === type);
+        button.setAttribute('aria-label', '查看' + plateNames[type] + ' ' + boardLabel(type) + '，' + state);
+        button.querySelector('small').textContent = state;
+      }
+      action.disabled = !canEquip(selected);
+      action.textContent = selected != null && selected === current ? '已装备' : '装备';
+      if (selected == null) {
+        label.textContent = '点选反射板查看属性';
+        stock.textContent = '';
+        detail.textContent = current == null ? '先在图纸上放一块板，再装备反射板。' :
+          draft ? '仅改当前草稿，保存后应用。' : '选中后点「装备」，替换当前边。';
+        cooldown.textContent = !draft && !current ? '原装 ' + boardLabel(original()) + ' · ' + cooldownText(original(), shop.plateRanks) :
+          '首次通关送 +8，之后通关可掉落。';
+        return;
+      }
+      const owned = shop.owned[selected];
+      label.textContent = plateNames[selected] + ' ' + boardLabel(selected);
+      stock.textContent = owned ? 'Lv.' + shop.plateRanks[selected] + ' · 可用 ' + left(selected) + '/' + owned : '未获得 · 通关掉落';
+      detail.textContent = boardHelp[selected];
+      cooldown.textContent = cooldownText(selected, shop.plateRanks);
+    }
+    host.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button || button.disabled) return;
+      event.stopPropagation();
+      if (button === action) {
+        if (canEquip(selected)) equip(selected);
+        return;
+      }
+      if (button.dataset.category) {
+        const next = plateGroups.find(item => item.key === button.dataset.category);
+        if (next !== group) {
+          group = next;
+          selected = group.types.includes(target()) ? target() : null;
+        }
+      } else {
+        selected = boardTypes[button.dataset[field]];
+      }
+      render();
+      change();
+    });
+    return render;
+  }
+
   const place = (element, point) => {
     element.style.left = 50 + point.x / 5 + '%';
     element.style.top = 50 + point.y / 5 + '%';
@@ -6139,13 +6356,15 @@ globalThis.siegeFortMaps = {
   }
 
   function platePanel(host, shop, change) {
-    const names = boardTypes.map(value => Siege.plateNames[value]);
-    host.innerHTML = '<div class="funds"><b></b><small>同类板共享等级 · 各条边独立冷却</small></div>' +
+    let group = plateGroups.find(g => g.types.some(type => shop.owned[type])) || plateGroups[0];
+    host.innerHTML = '<div class="funds"><b></b><small>同款板共享等级 · 各条边独立冷却</small></div>' + groupTabs() +
       '<section class="plate-grid">' + boardTypes.map((value, i) =>
-        '<article><div><span class="plate ' + plateClass(value) + '">' + boardLabel(value) + '</span><b>' + names[i] +
+        '<article data-family="' + groupFor(value).key + '"><div><span class="plate ' + plateClass(value) + '">' + boardLabel(value) + '</span><b>' + plateNames[value] +
         '</b><em></em></div><small>' + boardHelp[value] + '</small><strong></strong><button data-tune="' + i + '"></button></article>'
       ).join('') + '</section><div role="status" id="tuneNote"></div>';
-    function render(note) {
+    function render(note, category) {
+      group = plateGroups.find(item => item.key === category) || group;
+      showGroup(host, group, type => shop.owned[type]);
       host.querySelector('.funds b').textContent = '齿轮 ×' + shop.gears;
       host.querySelectorAll('article').forEach((article, i) => {
         const value = boardTypes[i];
@@ -6159,16 +6378,22 @@ globalThis.siegeFortMaps = {
         article.classList.toggle('locked', !shop.owned[value]);
         button.disabled = !shop.owned[value] || price == null || price > shop.gears;
         button.textContent = !shop.owned[value] ? '掉落后解锁强化' : price ? perk + ' · ' + price + ' 齿轮' : '已满级';
-        button.setAttribute('aria-label', names[i] + '，' + button.textContent);
+        button.setAttribute('aria-label', plateNames[value] + '，' + button.textContent);
       });
       host.querySelector('#tuneNote').textContent = note || '每次碰壁，所有冷却中的板都减 1 碰。蓝色角标显示剩余碰数。';
     }
     host.addEventListener('click', event => {
+      const tab = event.target.closest('[data-category]');
+      if (tab) {
+        render('', tab.dataset.category);
+        change();
+        return;
+      }
       const button = event.target.closest('[data-tune]');
       if (!button || button.disabled) return;
       const i = Number(button.dataset.tune);
       if (!shop.upgradePlate(boardTypes[i])) return;
-      render(names[i] + '已强化，' + cooldownText(boardTypes[i], shop.plateRanks) + '。');
+      render(plateNames[boardTypes[i]] + '已强化，' + cooldownText(boardTypes[i], shop.plateRanks) + '。');
       change();
     });
     return render;
@@ -6207,7 +6432,7 @@ globalThis.siegeFortMaps = {
       shop.plans.custom = previous.boards;
       slot = previous.slot;
       shop.save(shop);
-      apply('已撤销上一步拼仓或换板。');
+      apply('已撤销上一步拼仓或换板。', true);
     }
     const panel = document.createElement('div');
     panel.className = 'bench';
@@ -6237,15 +6462,25 @@ globalThis.siegeFortMaps = {
           '<b></b><button id="nextStep" aria-label="预演下一步">›</button></div>' +
         '<div class="draft-note" id="draftNote"></div></section>' +
         '<section class="rack"><div class="edge-title"><b id="slotName"></b><span id="installed"></span></div>' +
-          '<div class="fittings">' + boardTypes.map((value, i) => '<button data-plate="' + i + '"><span class="plate ' +
-            plateClass(value) + '">' + boardLabel(value) + '</span><small></small></button>').join('') + '</div>' +
           '<div class="rack-actions"><button id="removeBoard">卸下此板</button><button id="removeAll">全部卸下</button></div>' +
-          '<small id="source"></small></section></div>' +
+          '<div class="plate-picker"></div></section></div>' +
       '<div id="fabricate"><div id="lengths" role="group" aria-label="选中边的板长比例">' +
         sizes.map((name, index) => '<button data-size="' + (index + 8) + '">' + name + ' ' + (index + 8) + '</button>').join('') +
         '</div><div id="assemble"><button id="shorten">− 拆板</button><button id="extend">＋ 加板</button>' +
         '<button id="regular">调匀</button><button id="undo" title="撤销本次工坊里的上一步拼仓或换板">撤销</button></div></div>' +
       '<div id="benchTip" role="status"></div>';
+
+    const renderPicker = platePicker(find('.plate-picker'), shop, {
+      target: () => shop.plan[slot],
+      original: () => shop.walls(game.level)[slot],
+      left: type => shop.left(type),
+      equip(type) {
+        if (!drag && edit(() => shop.install(slot, type))) {
+          apply('第 ' + (slot + 1) + ' 边已装备 ' + plateNames[type] + ' ' + boardLabel(type) + '。');
+        }
+      },
+      change
+    });
 
     function message(text, warning = false) {
       find('#benchTip').textContent = text;
@@ -6333,7 +6568,7 @@ globalThis.siegeFortMaps = {
       drawRoute(shape);
     }
 
-    function render() {
+    function render(resetPicker = false) {
       const custom = shop.key === 'custom';
       const wall = shop.walls(game.level)[slot];
       find('#benchLife').textContent = '耐久 ' + shop.condition + ' / 100';
@@ -6344,22 +6579,12 @@ globalThis.siegeFortMaps = {
       find('#fabricate').hidden = !custom;
       frameButtons();
       showEdges();
-      find('#draftNote').textContent = custom ? '拖金钉调形 · 点边换板' : '点选任意边，更换反射板';
+      find('#draftNote').textContent = custom ? '拖金钉调形 · 点边选位置' : '点边选位置 · 点板看属性';
       find('#slotName').textContent = '第 ' + (slot + 1) + ' 边';
       find('#installed').textContent = (shop.plan[slot] ? '已装 ' : '原装 ') + boardLabel(wall);
-      for (const button of all('[data-plate]')) {
-        const value = boardTypes[button.dataset.plate];
-        button.title = Siege.plateNames[value] + ' · ' + boardHelp[value] + ' ' + cooldownText(value, shop.plateRanks);
-        const left = shop.left(value);
-        const same = shop.plan[slot] === value;
-        const amount = same ? '已装备' : left ? '可用 ' + left : shop.owned[value] ? '已用完' : '未获得';
-        button.disabled = !left || same;
-        button.querySelector('small').textContent = amount;
-        button.setAttribute('aria-label', '安装 ' + boardLabel(value) + ' 反射板，' + amount);
-      }
+      renderPicker(resetPicker);
       find('#removeBoard').disabled = !shop.plan[slot];
       find('#removeAll').disabled = !shop.plan.some(Boolean);
-      find('#source').textContent = (boardHelp[wall] ? Siege.plateNames[wall] + ' · ' + boardHelp[wall] : '原装板。') + ' ' + cooldownText(wall, shop.plateRanks) + '。';
       if (custom) {
         const size = shop.lengths[slot];
         find('#slotName').textContent += ' · 长 ' + Number(size.toFixed(1));
@@ -6371,9 +6596,9 @@ globalThis.siegeFortMaps = {
       }
     }
 
-    function apply(text) {
+    function apply(text, resetPicker = false) {
       step = 0;
-      render();
+      render(resetPicker);
       message(text);
       change();
     }
@@ -6398,7 +6623,7 @@ globalThis.siegeFortMaps = {
         if (shop.select(frame)) {
           slot = initialSlot();
           apply(shop.key === 'custom' ? '按比例拼板，也可拖金钉。通过更多关卡能增加边数。' :
-            '已切换到' + shop.shape.name + '。每种弹仓独立记住装法，反射板共用。');
+            '已切换到' + shop.shape.name + '。每种弹仓独立记住装法，反射板共用。', true);
         }
       } else if (button.id === 'prevStep' || button.id === 'nextStep') {
         const path = shop.trial(game.level, game.startingDirection(shop.shape), game.rollSeed);
@@ -6410,18 +6635,15 @@ globalThis.siegeFortMaps = {
           const side = '第 ' + (point.wall + 1) + ' 边';
           const cause = point.empty ? '耗尽光弹，本炮打空' : point.overflow ? '超出容量，实战时出口永久 +1' :
             point.flipped ? '减法倒数结束，下一次变成 ×2' :
-            (point.cooling ? '冷却中，' : '') + '本次 ' + boardLabel(point.value) + (point.cooled ? '，降温 2%' : '');
+            (point.cooling ? '冷却中，' : '') + '本次 ' + boardLabel(point.value) + (point.relief ? '，降温 ' + point.relief + '%' : '');
           message(side + ' · ' + cause + '。预演假设中途不接球。', !!point.empty);
         }
       } else if (data.edge !== undefined) {
         slot = Number(data.edge);
-        render();
+        render(true);
         message(shop.key === 'custom' ? '可调整这一边的长度，或选择反射板。' : '左右箭头可逐碰查看路线。预演假设中途没有接球。');
       } else if (data.size !== undefined) {
         rebuild(Number(data.size));
-      } else if (data.plate !== undefined) {
-        const value = boardTypes[data.plate];
-        if (edit(() => shop.install(slot, value))) apply('第 ' + (slot + 1) + ' 边已换成 ' + boardLabel(value) + ' 板，换下的板会退回库存。');
       } else if (button.id === 'removeBoard') {
         if (edit(() => shop.install(slot, 0))) apply('已换回原装板，反射板已退回库存。');
       } else if (button.id === 'removeAll') {
@@ -6507,11 +6729,12 @@ globalThis.siegeFortMaps = {
         history.length = 0;
       }
       switchPage('fittings', applied ? '自拼仓已装配，反弹和出口按新仓形计算。' : '草稿暂存，当前装配未改变。');
-    }, plateClass);
+    }, platePicker);
 
     function switchPage(next, note) {
       if (drag) finish();
       if (page === 'build') builder.finish();
+      const category = host.querySelector(':scope > div:not([hidden]) [data-category][aria-pressed="true"]')?.dataset.category;
       page = next;
       panel.hidden = page !== 'fittings';
       build.hidden = page !== 'build';
@@ -6521,10 +6744,10 @@ globalThis.siegeFortMaps = {
       host.closest('#dialog').dataset.page = page;
       for (const tab of nav.querySelectorAll('button')) tab.setAttribute('aria-pressed', tab.dataset.view === page);
       if (page === 'growth') renderGrowth();
-      else if (page === 'plates') renderPlates();
+      else if (page === 'plates') renderPlates('', category);
       else if (page === 'build') builder.render();
       else {
-        render();
+        render(!!note && shop.key === 'custom');
         message(note || (shop.condition < 100 ? (game.level.castle ? '打掉一半城防' : '击破底层') + '获得 1 齿轮，可修复 ' + damageStep + ' 点耐久。' :
           '炸膛扣 ' + damageStep + ' 耐久，升温加快 ' + heatPenalty + '%。预演可在「炮台养成」升级。'));
       }
@@ -7350,7 +7573,7 @@ globalThis.siegeFortMaps = {
       ['旋转接球',
         lesson('bounce', '短滑沿用角度，拖开后可微调', '仓内轻点或短滑，沿用当前角度起球。拖开后，金球始终朝指尖瞄准，回拉也能微调。松手后只能转炮口。每炮可慢放一次，持续 3 秒。') +
         lesson('rotate', '拖外圈，出口和炮口一起转', '转开出口继续攒弹，接住金球自动齐射。绿弧指向' + (castle ? '城堡实体' : '当前层的护盾') + '，红叉表示首发会落空或被拦截。') +
-        lesson('clock', '看板面预估弹量', '板面显示下一碰的效果，蓝标是剩余冷却碰数。带骰子的板会变动。逆转板依次扣 3、2、1 发再变成 ×2。归零算打空。') +
+        lesson('clock', '看板面预估弹量', '蓝标显示剩余冷却碰数。固定减法、除法板消耗光弹降温，除法向下取整。逆转板依次扣 3、2、1 发再变成 ×2。光弹归零就打空。') +
         lesson('shell', '每次溢出，每炮永久 +1 发', '一碰超出容量，无论溢出多少，今后每炮都多发 1 颗。接球时加弹，打空、炸膛和重玩都保留。') +
         lesson('flame', '高热时转向橙色落点', '提前接球排弹可以保住耐久。炸膛会损失 1 炮和 ' + Siege.damageStep + ' 耐久，升温加快 ' + Siege.heatPenalty + '%。')],
       castle ? ['直击城堡',
@@ -7367,7 +7590,7 @@ globalThis.siegeFortMaps = {
       ['工坊补给',
         lesson('shell', '起手 3 炮 · 无尽塔破层补炮', '无尽塔每破一层补 1 炮，最多存 3 炮。炮次耗尽可免费重试，也可消耗 1 枚备用炮弹续打，每局限一次。') +
         lesson('cog', '补给站与维修', '点炮次旁的补给箱，每天领 1 枚备用炮弹，或用 ' + rules.price + ' 齿轮制作。' + (castle ? '城防减半和攻破城堡各得' : '击破底层和整塔各得') + ' 1 齿轮。工坊用 1 齿轮修复 ' + Siege.damageStep + ' 耐久。') +
-        lesson('bounce', '收集反射板', '首次通关送 +8 板。之后每次通关有 ' + Math.round(rules.boardRate * 100) + '% 概率掉板，第 ' + rules.boardGuarantee + ' 次保底。在工坊换板、拼仓，升级可看更长的预演。') +
+        lesson('bounce', '收集反射板', '首次通关送 +8 板。之后每次通关有 ' + Math.round(rules.boardRate * 100) + '% 概率掉板，第 ' + rules.boardGuarantee + ' 次保底。工坊里先选边，再按类别点板查看属性，点「装备」才换板。') +
         lesson('seal', '六合归一', '封住出口，热量到 ' + rotary.linkHeat + '% 时全仓接通，本炮无法激活星晶。初始 1 个，全程不用它通关有 ' + Math.round(rules.sealRate * 100) + '% 概率再得 1 个，第 ' + rules.sealGuarantee + ' 次保底。')]
     ];
     ui.title.textContent = '玩法说明';
@@ -7434,7 +7657,7 @@ globalThis.siegeFortMaps = {
         fitDialog();
         if (memoryOnly) byId('benchTip').textContent = '浏览器未允许保存，装配仅在此页面有效。';
       }, icon);
-      choice(game.phase === 'ready' ? '完成装配' : '返回结算', true, closeDialog);
+      choice(game.phase === 'ready' ? '返回战场' : '返回结算', true, closeDialog);
     } else if (kind === 'help') {
       fieldGuide();
     } else if (kind === 'pause') {
