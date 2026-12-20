@@ -3248,74 +3248,6 @@ globalThis.siegeFortMaps = {
     return { image, scale };
   }
 
-  // Follow the volley clock, not the number of shot events in this video frame.
-  // The first discharge kicks the barrel back. The rest feed a softer pulse.
-  function muzzlePulse(game, reduced) {
-    if (game.phase !== 'firing') return null;
-    const age = (game.elapsed - cannon.windup) * game.pace;
-    if (!game.fired) return { charge: clamp(game.elapsed / cannon.windup, 0, 1), kick: 0 };
-    const sinceShot = age - (game.fired - 1) * game.interval * game.pace;
-    if (sinceShot > .24) return null;
-    const burst = clamp(1 - age / .19, 0, 1);
-    const stream = clamp(1 - sinceShot / .13, 0, 1);
-    const beat = .5 + .5 * Math.cos(age * tau / .138);
-    const recoil = Math.min(1, age / .032) * clamp((.24 - age) / .208, 0, 1) ** 2;
-    const kick = reduced ? 0 : recoil + (1 - burst) * stream * (.13 + .22 * beat);
-    const power = reduced ? stream * .26 : Math.max(burst, stream * (.42 + .19 * beat));
-    return { age, burst, power, kick };
-  }
-
-  function muzzleLight(ctx, game, pulse, reduced) {
-    const spec = Siege.ammoTypes[game.ammoType];
-    ctx.save();
-    ctx.translate(cannon.length - 3, 0);
-    if (pulse.charge !== undefined) {
-      // Follow the illuminated strip to the lip during the last part of loading.
-      const t = pulse.charge;
-      ctx.globalAlpha = t * t * .9;
-      if (!reduced) {
-        const x = -155 * (1 - t);
-        glow(ctx, x, 0, 31, spec.tint);
-        polygon(ctx, [x-36,0,x,-3,x+9,0,x,3], '#ffffff');
-      }
-      glow(ctx, 0, 0, 24 + t * 32, spec.tint);
-      ctx.restore();
-      return;
-    }
-    const { power, burst, age } = pulse;
-    if (power > 0) {
-      ctx.globalAlpha = Math.min(1, power * 1.3);
-      glow(ctx, 9, 0, 39 + 36 * power, spec.tint);
-      const length = 23 + 48 * power + 16 * burst;
-      const width = 8 + 11 * power;
-      const paint = gradient(ctx.createLinearGradient(0, 0, length, 0),
-        '#ffffff', spec.color, spec.trail + '00');
-      ctx.beginPath();
-      ctx.moveTo(-2, -width);
-      ctx.quadraticCurveTo(length * .3, -.64 * width, length, 0);
-      ctx.quadraticCurveTo(length * .3, .64 * width, -2, width);
-      ctx.quadraticCurveTo(-11, 0, -2, -width);
-      ctx.fillStyle = paint;
-      ctx.fill();
-      ctx.globalAlpha = Math.min(1, power * 1.9);
-      polygon(ctx, [-3,-7,length * .62,0,-3,7], '#fffde5');
-    }
-    if (!reduced && burst > 0) {
-      // A perspective shock front expands once, leaving the next rounds clear.
-      const t = Math.sqrt(age / .19);
-      ctx.globalAlpha = burst * .9;
-      ctx.beginPath();
-      ctx.ellipse(5 + 65 * t, 0, 5 + t * 13, 14 + t * 37, 0, 0, tau);
-      ctx.strokeStyle = spec.color;
-      ctx.lineWidth = 2 + burst * 3;
-      ctx.stroke();
-      ctx.strokeStyle = '#ffffef';
-      ctx.lineWidth = burst * 2;
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
   class ChamberArt {
     constructor(barrel) {
       this.barrels = barrelTextures(barrel);
@@ -3419,15 +3351,24 @@ globalThis.siegeFortMaps = {
         ctx.clip();
       }
       ctx.scale(scale, scale);
-      const pulse = muzzlePulse(game, effects.reduced);
-      ctx.translate(-cannon.length - (pulse?.kick || 0) * 16, 0);
+      const { flash, recoil } = effects;
+      const spec = Siege.ammoTypes[game.ammoType];
+      ctx.translate(-cannon.length - recoil * 13, 0);
       const { a, b } = ctx.getTransform();
       const pixels = barrelWidth * Math.hypot(a, b);
       const sprite = this.barrels.find(image => image.width >= pixels) || this.barrels.at(-1);
       ctx.drawImage(sprite, -33 - shaftExtra, -48, barrelWidth, 93);
-      ctx.globalAlpha = .28 + Math.sin(time * 4) * .12;
-      glow(ctx, 154, 0, 48, Siege.ammoTypes[game.ammoType].tint);
-      if (pulse) muzzleLight(ctx, game, pulse, effects.reduced);
+      ctx.globalAlpha = .28 + (game.canAim ? Math.sin(time * 4) * .12 : 0) + flash * .52;
+      glow(ctx, 154, 0, 48 + flash * 18, spec.tint);
+      if (flash && !effects.reduced) {
+        // The original flared silhouette contracts towards the lip as it fades.
+        ctx.translate(150, 0);
+        ctx.scale(.42 + flash * .68, .66 + flash * .34);
+        ctx.globalAlpha = flash;
+        polygon(ctx, [0,-15,40,-22,26,-8,79,0,22,11,39,22,0,13], spec.color);
+        glow(ctx, 25, 0, 67, 'white');
+        polygon(ctx, [0,-9,25,-12,16,-4,57,0,15,5,24,12,0,9], '#fffde5');
+      }
       ctx.restore();
       if (mounted) this.drawMount(ctx, game, effects);
       return scale;
@@ -3709,7 +3650,7 @@ globalThis.siegeFortMaps = {
   <script>
 (() => {
   'use strict';
-  const { ChamberArt, chamber, cannon, crystal, keep, clamp, trajectory, STEP,
+  const { ChamberArt, chamber, crystal, keep, clamp, trajectory,
     randomStream, surface, gradient, circle, polygon, glow, tau } = Siege;
 
   function line(ctx, x1, y1, x2, y2, color, width) {
@@ -3748,7 +3689,7 @@ globalThis.siegeFortMaps = {
   class Effects {
     constructor(reduced) {
       this.reduced = reduced;
-      this.lastSpray = 0;
+      this.firedAt = -Infinity;
       this.shake = 0;
       this.damageFlash = 0;
       this.flashes = Array(8).fill(0);
@@ -3758,6 +3699,22 @@ globalThis.siegeFortMaps = {
       this.labels = [];
       this.smoke = [];
       this.clock = 0;
+    }
+
+    // One flash and one smooth return for the entire volley, timed in screen
+    // seconds. Trailing rounds have no effect on the barrel or the game clock.
+    get flash() {
+      const t = (this.clock - this.firedAt) / .26;
+      if (t >= 1) return 0;
+      return (this.reduced ? .25 : 1) * (1 - t) ** 1.35;
+    }
+
+    get recoil() {
+      const age = this.clock - this.firedAt;
+      if (this.reduced || age >= .32) return 0;
+      if (age < .05) return 1 - (1 - age / .05) ** 3;
+      const t = (age - .05) / .27;
+      return (1 - t) ** 2 * (1 + 2 * t);
     }
 
     ring(posX, posY, color, radius, duration = .4, local = true) {
@@ -3866,13 +3823,12 @@ globalThis.siegeFortMaps = {
         }
       } else if (name === 'burn' || name === 'pierce') {
         this.burst(data.x, data.y, name === 'burn' ? 'red' : 'gold', 5, 102);
-      } else if (name === 'shot') {
-        if (data.first) this.shake = 3.4;
-        if (this.reduced || (!data.first && game.elapsed - this.lastSpray < .115)) return;
-        this.lastSpray = game.elapsed;
+      } else if (name === 'shot' && data.first) {
+        this.firedAt = this.clock;
+        if (this.reduced) return;
+        this.shake = 3.4;
         const spec = Siege.ammoTypes[game.ammoType];
-        // A brief fan along the shot axis, bounded even for the largest volleys.
-        for (let i = 0; i < (data.first ? 12 : 3) && this.particles.length < 560; i++) {
+        for (let i = 0; i < 9 && this.particles.length < 560; i++) {
           const angle = -game.angle * Siege.DEG + (i % 2 ? 1 : -1) * (.13 + Math.random() * .52);
           const speed = 180 + Math.random() * 265;
           this.particles.push({ x: data.x, y: data.y, local: false, type: spec.tint, color: spec.color,
@@ -4781,20 +4737,17 @@ globalThis.siegeFortMaps = {
 
   function drawProjectiles(ctx, game) {
     const spec = Siege.ammoTypes[game.ammoType];
-    // Shorten the tails in a dense stream so adjacent shots stay legible.
-    const tailTime = clamp(game.interval * game.pace * 1.12, .014, .044);
     ctx.save();
     ctx.lineCap = 'round';
     for (const shell of game.projectiles) {
       const { x: posX, y: posY, angle, speed, start, age } = shell;
-      const span = shell.lead ? .064 : tailTime;
-      const tail = trajectory(angle, speed, start, Math.max(0, age - span));
-      const mid = trajectory(angle, speed, start, Math.max(0, age - span * .46));
+      const tail = trajectory(angle, speed, start, Math.max(0, age - .066));
+      const mid = trajectory(angle, speed, start, Math.max(0, age - .032));
       const gold = game.charged || shell.lead;
-      line(ctx, tail.x, tail.y, posX, posY, spec.trail + (shell.lead ? 'df' : 'ac'), shell.lead ? 11 : 7);
-      line(ctx, mid.x, mid.y, posX, posY, gold ? '#fff572' : spec.color, shell.lead ? 7 : 4);
-      glow(ctx, posX, posY, shell.lead ? 34 : 14, gold ? 'gold' : spec.tint);
-      circle(ctx, posX, posY, shell.lead ? 8 : 4.5, '#ffffff', gold ? '#ffb321' : spec.color, shell.lead ? 3 : 1.6);
+      line(ctx, tail.x, tail.y, posX, posY, spec.trail + (gold ? 'cf' : '85'), gold ? 9 : 7);
+      line(ctx, mid.x, mid.y, posX, posY, gold ? '#fff572' : spec.color, gold ? 5.5 : 4);
+      glow(ctx, posX, posY, shell.lead ? 31 : 17, gold ? 'gold' : spec.tint);
+      circle(ctx, posX, posY, shell.lead ? 7 : 4.4, '#ffffff');
     }
     ctx.restore();
   }
@@ -4815,19 +4768,6 @@ globalThis.siegeFortMaps = {
       this.effects = new Effects(this.reduced);
       this.stage = -1;
       this.prediction = null;
-    }
-
-    stepDuration(game) {
-      if (game.phase !== 'firing' || this.reduced) return STEP;
-      // One short accent at the first shot, then ease back to full speed as the
-      // last round clears the muzzle. Express both ends in standard-ammo time.
-      const t = (game.elapsed - cannon.windup) * game.pace;
-      const tail = t - (game.queue.length - 1) * game.interval * game.pace;
-      if (t <= -.10 || tail >= .16) return STEP;
-      const enter = clamp((t + .10) / .10, 0, 1);
-      const release = clamp(1 - tail / .16, 0, 1);
-      const accent = clamp(1 - t / .23, 0, 1);
-      return STEP * (1 + enter * release * (.24 + .53 * accent * accent));
     }
 
     resize(width, height, ui, portrait, short) {
@@ -5196,9 +5136,9 @@ globalThis.siegeFortMaps = {
     }
 
     play(name, data) {
-      if (!this.context || this.muted || this.hidden) return;
+      if (!this.context || this.muted || this.hidden || (name === 'shot' && !data.first)) return;
       const now = this.context.currentTime;
-      const throttle = { shot: .068, impact: .058, bounce: .042, tap: .06 };
+      const throttle = { impact: .058, bounce: .042, tap: .06 };
       if (this.last[name] + (throttle[name] || 0) > now) return;
       this.last[name] = now;
       if (name === 'start') {
@@ -5257,10 +5197,8 @@ globalThis.siegeFortMaps = {
       } else if (name === 'shot') {
         this.tone(200, 46, .21, .25);
         this.noiseHit(2500, .15, .15);
-        if (data.first) {
-          this.tone(124, 30, .69, .6);
-          this.noiseHit(920, .55, .48);
-        }
+        this.tone(124, 30, .69, .6);
+        this.noiseHit(920, .55, .48);
       } else if (name === 'impact') {
         if (data.kind === 'shield') this.tone(784, 431, .16, .13, 'triangle');
         else if (data.kind !== 'miss') this.noiseHit(1830, .23, .2);
@@ -7326,12 +7264,9 @@ globalThis.siegeFortMaps = {
     lastFrame = now;
     if (!modal && !document.hidden) {
       accumulator += delta;
-      // Stretch the time between fixed ticks without changing collision order.
       while (accumulator >= STEP && !modal) {
-        const duration = renderer.stepDuration(game);
-        if (accumulator < duration) break;
-        accumulator -= duration;
         game.step(STEP);
+        accumulator -= STEP;
       }
       if (!modal) sound.score(game);
       renderer.draw(game, delta);
