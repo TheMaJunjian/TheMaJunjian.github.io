@@ -1,12 +1,12 @@
 # TheMaJunjian 的作品集
 
-[打开作品集](https://themajunjian.github.io/) · [公开作品清单](https://themajunjian.github.io/portfolio.json) · [作品广场](https://themajunjian.github.io/portfolio-gallery/) · [制作自己的作品集](https://themajunjian.github.io/portfolio-gallery/#join)
+[打开作品集](https://themajunjian.github.io/) · [广场同步清单](https://themajunjian.github.io/portfolio.json) · [作品广场](https://themajunjian.github.io/portfolio-gallery/) · [制作自己的作品集](https://themajunjian.github.io/portfolio-gallery/#join)
 
-这里收录了白龙娘 Astra 的漫画与圣诞礼物、星页邮局、环序、天道酬勤、公论、个人平台数据导出和作品广场。每件作品都提供使用入口，部分作品需要 AI、账号或本地安装。
+这里收录了白龙娘 Astra 的漫画与圣诞礼物、弹仓战争、星页邮局、环序、天道酬勤、公论、个人平台数据导出和作品广场。每件作品都提供使用入口，部分作品需要 AI、账号或本地安装。
 
 ## 更新作品
 
-1. 编辑根目录的 [portfolio.json](./portfolio.json)。用 `author.featured` 指定首页推荐。新条目需要稳定的 `id`、`title`、`summary`、`kind`、`action` 和 `url`。主链接应直接指向读者可以使用的页面。
+1. 个人站与作品广场同步展示的条目，编辑根目录的 [portfolio.json](./portfolio.json)。用 `author.featured` 指定首页推荐。新条目需要稳定的 `id`、`title`、`summary`、`kind`、`action` 和 `url`。主链接应直接指向读者可以使用的页面。
 2. 封面放入 `media/`，支持 JPG、PNG、WebP，每张不超过 3 MiB。使用有权公开的文件。技术仓库地址 `repo` 可以留空。
 3. 运行 `node --test tests/*.test.mjs` 和 `node build.mjs`，打开 `dist/index.html` 检查。需要 Node.js 22 或更新版本，不需要安装依赖。
 4. 推送到 `main` 后，GitHub Actions 检查清单、构建并发布到 Pages。没有数据库、访客登录或分析脚本。
@@ -18,6 +18,14 @@
 - 推荐给访客的下一件作品放在 `related` 数组，用同一清单中的作品 ID 引用。移除作品时一并处理相关引用。
 - `titleEn`、`summaryEn`、`detailsEn`、`actionEn` 和 `urlEn` 是可选的英语版本。缺失时沿用原内容。界面提供中英切换，目标网站的语言由各作品决定。
 - 只填可公开、无个人访问凭据的 HTTPS 地址。不要把个人信件、私人礼物、账号资料或尚未公开的项目放到这里。
+
+## 弹仓战争
+
+[直接开玩](https://themajunjian.github.io/play/chamber-siege/) · [挑战高塔](https://themajunjian.github.io/play/chamber-siege/#level-7) · [无尽塔](https://themajunjian.github.io/play/chamber-siege/#endless)
+
+游戏仅在个人站展示。卡片信息放在 [project.json](./play/chamber-siege/project.json)，构建首页时合并。作品广场会读取仓库和站点的 `portfolio.json`，两处都保留原有清单。
+
+构建时只复制 `play/chamber-siege/index.html` 这一份独立游戏成品。替换版本后分别试射第一关、攻塔篇和无尽塔。游戏进度保存在玩家使用的浏览器中。封面 `media/chamber-siege.jpg` 是第一关穿过星晶时的实机画面。游戏使用了 AI 辅助编程和绘制美术，文件中保留了 Matter.js 的 MIT 许可。
 
 ## 素材
 

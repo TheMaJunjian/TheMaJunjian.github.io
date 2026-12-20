@@ -222,6 +222,7 @@ dialog:has(.shot-growth){max-width:min(94vw,688px)}
 .screen-scroll:focus-visible{outline-offset:-4px}
 .app-screen{width:100%;aspect-ratio:var(--capture);background-size:100% 100%;background-repeat:no-repeat}
 .shot-discussion{--capture:1208/610;--zoom-width:1208px}
+.shot-siege{--capture:1188/600;--zoom-width:min(1188px,235%)}
 .shot-gallery{--capture:990/500;--zoom-width:min(1150px,205%)}
 .shot-cycle{--capture:804/800;--zoom-width:min(804px,188%)}
 .shot-growth{--capture:1200/920;--zoom-width:min(1200px,290%)}

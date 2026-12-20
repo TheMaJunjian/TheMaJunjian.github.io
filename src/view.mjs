@@ -34,6 +34,10 @@ export function makeView(data, state) {
   const find = key => all.find(p=>p.key===key)
   // Registered screenshots can be viewed full size from the project details.
   const screenInfo = {
+    'media/chamber-siege.jpg': {
+      style:'siege', full:true, label:t('穿晶齐射','Crystal volley'),
+      alt:t('三角弹仓发出 84 颗光弹。弹群穿过峡谷中的星晶，伤害翻倍，击中对岸的赤旗堡。','A triangular chamber fires 84 shots across the canyon. The volley hits a crystal for double damage and strikes the castle.')
+    },
     'media/portfolio-gallery.webp': {
       style:'gallery', full:true, label:t('广场首页','Gallery home'),
       alt:t('作品广场的「发现创作者」页面。作者的简介和主页入口旁展示了圣诞礼物、白龙娘漫画和星页邮局。','The gallery shows a creator profile and portfolio links alongside Astra’s Christmas Gift, Late Nights with Astra and Starpage Post.')

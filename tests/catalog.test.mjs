@@ -49,6 +49,43 @@ test('正文保留作者原文，特殊字符显示为文字',()=>{
  assert.ok(html.includes('今日的 &lt;书&gt; &amp; 音乐'))
 })
 
+test('弹仓战争的卡片、详情和两个挑战入口都指向可独立运行的游戏',async()=>{
+ const shared=JSON.parse(await readFile(join(root,'portfolio.json'),'utf8'))
+ if(shared.author.id!=='themajunjian')return
+ assert.ok(!shared.projects.some(p=>p.id==='chamber-siege'))
+ await import('../build.mjs')
+ const published=JSON.parse(await readFile(join(root,'dist/portfolio.json'),'utf8'))
+ assert.deepEqual(published,shared)
+ const home=await readFile(join(root,'dist/index.html'),'utf8')
+ const data=JSON.parse(home.match(/<script type="application\/json" id="data">([^<]+)<\/script>/)[1])
+ const m=cleanPortfolio(data.portfolios[0])
+ assert.equal(m.author.featured,shared.author.featured)
+ assert.deepEqual(m.projects.filter(p=>p.id!=='chamber-siege').map(p=>p.id),shared.projects.map(p=>p.id))
+ const game=m.projects.find(p=>p.id==='chamber-siege')
+ assert.ok(game)
+ assert.equal(game.kind,'play')
+ assert.equal(game.access,'web')
+ const entry=new URL('play/chamber-siege/',m.author.site).href
+ assert.equal(game.url,entry)
+ assert.deepEqual(game.links.map(l=>l.url),[entry+'#level-7',entry+'#endless'])
+ Object.assign(game,{coverKey:'game-cover',bookKeys:[]})
+ for(const lang of ['zh','en']){
+  const ui=makeView({mode:'personal',portfolios:[m]},{...state,lang})
+  const p=ui.find(m.author.id+'/'+game.id)
+  const detail=ui.detail(p)
+  assert.ok(ui.grid([p]).includes('href="'+entry+'"'))
+  for(const url of [entry,...game.links.map(l=>l.url)])assert.ok(detail.includes('href="'+url+'"'))
+  assert.match(detail,/shot-siege game-cover/)
+  assert.ok(detail.includes(ui.tr(game,'action')))
+ }
+ const html=await readFile(join(root,'play','chamber-siege','index.html'),'utf8')
+ assert.ok(html===await readFile(join(root,'dist/play/chamber-siege/index.html'),'utf8'))
+ assert.doesNotMatch(home,/<canvas id="field"/)
+ assert.match(html,/<canvas id="field"/)
+ assert.match(html,/id="matter-license"/)
+ assert.doesNotMatch(html,/<(?:img|script)[^>]+ src="(?!data:)/)
+})
+
 test('界面封面保留完整截图，卡片和详情共用同一入口',()=>{
  const sample=minimal()
  sample.author.id='themajunjian'

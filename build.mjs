@@ -1,4 +1,4 @@
-import {readFile, writeFile, mkdir, realpath} from 'node:fs/promises'
+import {readFile, writeFile, mkdir, realpath, copyFile} from 'node:fs/promises'
 import {dirname, extname, resolve, sep} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {cleanPortfolio, cleanSource} from './src/check.mjs'
@@ -30,7 +30,13 @@ async function load(source){
     site=dir
   } else { throw Error("Only local manifests are supported here") }
   if (cache.has(site)) return cache.get(site)
-  const m=cleanPortfolio(parse((await get('portfolio.json',room)).toString('utf8')))
+  const personal=parse((await get('portfolio.json',room)).toString('utf8'))
+  // The gallery reads portfolio.json directly. Only the personal page gets this card.
+  if(personal.author.id==='themajunjian'){
+    const card=parse(await read('play/chamber-siege/project.json'))
+    personal.projects.splice(3,0,card)
+  }
+  const m=cleanPortfolio(personal)
   const images=new Map()
   for(const p of m.projects){
     for (const path of [p.cover,...p.extraCovers].filter(Boolean)){
@@ -106,4 +112,10 @@ const html=makePage([{m,images}],{mode:'personal',home:source.author.site,share:
 for(const path of images.keys())await writeFile(resolve(dist,path),await readFile(resolve(root,path)))
 await writeFile(resolve(dist,'portfolio.json'),JSON.stringify(parse(await read('portfolio.json')),null,2)+'\n')
 await writeFile(resolve(dist,'index.html'),html)
+// Only the standalone game is published. Keep it out of the portfolio's initial download.
+if(m.projects.some(p=>p.id==='chamber-siege' && new URL(p.url).pathname==='/play/chamber-siege/')){
+  const game='play/chamber-siege/index.html'
+  await mkdir(dirname(resolve(dist,game)),{recursive:true})
+  await copyFile(resolve(root,game),resolve(dist,game))
+}
 console.log('Published files ready in dist/ · '+m.projects.length+' projects')
