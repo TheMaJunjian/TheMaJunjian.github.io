@@ -696,6 +696,11 @@ footer {
 #ammo #count.large { font-size: 29px; letter-spacing: -1px; }
 .portrait #ammo #count.large { font-size: 24px; }
 #ammo #count.full { color: #ffe079; }
+#exitBonus {
+  position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  border: 2px solid #ffda77; border-radius: 18px; background: linear-gradient(#64412a, #2e1d29);
+  box-shadow: 0 2px 3px #04102b; padding: 2px 6px; color: #ffea94; font: 800 18px/1.22 var(--digits);
+}
 /* Active floor and supply depot */
 #supply {
   position: relative; display: flex; gap: 5px; align-items: center; padding: 2px 11px 2px 4px;
@@ -772,12 +777,7 @@ footer {
 }
 .ammo-grid button[aria-pressed="true"] { border-color: #ffde8a; background: linear-gradient(#544338, #362f42); }
 .ammo-grid button.recommended { border-color: #75f3d0; }
-.ammo-grid button i {
-  flex: none; display: grid; place-items: center; border-radius: 50%; width: 58px; height: 58px; color: var(--ammo-color);
-  background: radial-gradient(circle at 50% 60%, #193552 26%, #0d2038 54%, var(--ammo-trail)); border: 2px solid var(--ammo-color);
-  box-shadow: 0 3px 0 #07152c;
-}
-.ammo-grid svg { width: 34px; height: 34px; filter: drop-shadow(0 0 6px var(--ammo-trail)); }
+.ammo-grid canvas { flex: none; width: 90px; height: auto; filter: drop-shadow(0 0 5px var(--ammo-trail)); }
 .ammo-grid strong { color: var(--ammo-color); font-size: 23px; }
 .ammo-grid small { display: block; color: #d6eaff; margin-top: 3px; font-size: 17px; }
 .ammo-grid b { flex: none; margin-left: auto; font-size: 19px; }
@@ -806,6 +806,20 @@ footer {
 .guide-pages { display: grid; font-size: 20px; line-height: 1.5; }
 .guide-pages section { grid-area: 1 / 1; min-width: 0; }
 .guide-pages section[aria-hidden="true"] { visibility: hidden; }
+.payload-scale {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 8px;
+  text-align: center; font: 700 18px/1.5 var(--digits); color: #fff;
+}
+.payload-scale button {
+  display: grid; grid-template-rows: 34px auto; align-items: center; justify-items: center;
+  padding: 3px; border-radius: 12px; background: #0a1e39; border: 2px solid #354c68;
+}
+.payload-scale button[aria-pressed="true"] { border-color: var(--orb); background: #25415e; color: var(--orb); }
+.payload-scale button::before {
+  content: ""; width: var(--diameter); height: var(--diameter); border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, #fff 8%, var(--orb) 30%, var(--rim) 70%, var(--orb));
+  border: 1px solid var(--orb); box-shadow: 0 0 9px var(--rim);
+}
 .guide-route { padding: 10px 0; }
 .guide-route .floor-route { margin: 12px 0 0; font-size: 15px; }
 #dialog .guide-route .floor-route b { font-size: 16px; }
@@ -1076,7 +1090,7 @@ footer {
       <footer>
         <div id="status" class="panel">
           <button id="ammoSwitch" aria-haspopup="dialog">
-            <span class="orb-medal"><i></i></span>
+            <span class="orb-medal"><i></i><span id="exitBonus" hidden></span></span>
             <span id="ammo"><span id="ammoName">普通弹</span><strong id="count">1</strong></span>
           </button>
           <div id="heat">
@@ -1671,6 +1685,27 @@ globalThis.siegeFortMaps = {
   const clamp = (value, low, high) => Math.max(low, Math.min(value, high));
   const chamber = { x: 270, y: 409, radius: 190, frame: 222, capacity: 256 };
   const visibleLimit = 256; // Each rendered orb may carry several logical rounds.
+  // Use the same integer distribution for the orbs in the chamber and the volley.
+  // The outlet adds its permanent rounds only when the volley is formed.
+  function packetPayload(total, index) {
+    if (total <= visibleLimit) return 1;
+    return Math.floor((index + 1) * total / visibleLimit) - Math.floor(index * total / visibleLimit);
+  }
+  const payloadBands = [
+    { min: 1,   name: '冰蓝', color: '#82f8ff', edge: '#208fea', radius: 4.4 },
+    { min: 2,   name: '翠绿', color: '#52ffbc', edge: '#009562', radius: 5.7 },
+    { min: 4,   name: '紫晶', color: '#dba0ff', edge: '#8331ec', radius: 7 },
+    { min: 16,  name: '绯红', color: '#ff808b', edge: '#e31a4b', radius: 8.4 },
+    { min: 64,  name: '琥珀', color: '#ffc348', edge: '#ed640c', radius: 10.2 },
+    { min: 256, name: '白金', color: '#fff7af', edge: '#ffae17', radius: 12.5 }
+  ];
+  function payloadBand(payload) {
+    for (let i = payloadBands.length - 1; i > 0; i--) {
+      if (payload >= payloadBands[i].min) return payloadBands[i];
+    }
+    return payloadBands[0];
+  }
+
   function geometry(vertices) {
     const count = vertices.length;
     const faces = vertices.map((start, index) => {
@@ -1806,7 +1841,19 @@ globalThis.siegeFortMaps = {
     if (!cooling && (!converter || value === -2)) state.cooldown[wall] = plateProfile(walls[wall], state.ranks).turns;
     const flipped = converter && !cooling && state.turns[wall] === 3;
     const cooled = !!costOfHit(value) || (converter && cooling);
-    return { value, total: clamp(total, 0, capacity), cooled, flipped, cooling };
+    return { value, total: clamp(total, 0, capacity), cooled, flipped, cooling, overflow: total > capacity };
+  }
+
+  // Project the permanent bonus locally. Only a live collision can upgrade the cannon.
+  function previewGain(walls, state, wall, previous, capacity) {
+    const gain = gainAtWall(walls, state, wall, previous.total, capacity);
+    gain.exitBonus = previous.exitBonus + Number(gain.overflow);
+    return gain;
+  }
+
+  // Before the catch, show the two counts separately. A caught point already includes both.
+  function previewCount(point) {
+    return point.exitBonus && !point.caught ? point.total + '+' + point.exitBonus : String(point.total);
   }
   // Use the same heat rule for the preview and physical contact, measured at the point of impact.
   function afterContact(heat, cooled, contactHeat) {
@@ -1824,6 +1871,7 @@ globalThis.siegeFortMaps = {
   class LaunchGesture {
     constructor(initial, { clientX, clientY, pointerType }) {
       this.initial = initial;
+      this.direction = initial;
       this.x = clientX;
       this.y = clientY;
       this.radius = pointerType === 'touch' ? 16 : 12;
@@ -1831,10 +1879,14 @@ globalThis.siegeFortMaps = {
     }
 
     directionAt({ clientX, clientY }, offset) {
-      // The repeat zone follows the press in CSS pixels. Aim still uses the ball as origin.
-      this.repeat = Math.hypot(clientX - this.x, clientY - this.y) <= this.radius;
-      if (this.repeat || Math.hypot(offset.x, offset.y) <= 11) return this.initial;
-      return Math.atan2(offset.y, offset.x);
+      // Once the player aims, returning to the press must not re-enable repeat.
+      if (this.repeat) {
+        if (Math.hypot(clientX - this.x, clientY - this.y) <= this.radius) return this.initial;
+        this.repeat = false;
+      }
+      // A point exactly at the ball's center has no bearing. Keep the last aim.
+      if (Math.hypot(offset.x, offset.y) > 1e-8) this.direction = Math.atan2(offset.y, offset.x);
+      return this.direction;
     }
   }
 
@@ -1981,6 +2033,7 @@ globalThis.siegeFortMaps = {
       this.condition = Math.round(bounded(saved?.condition, 100, 100) / damageStep) * damageStep;
       this.gears = bounded(saved?.gears, 9999, 1);
       this.reserve = bounded(saved?.reserve, supplies.limit);
+      this.exitBonus = Number.isSafeInteger(saved?.exitBonus) && saved.exitBonus > 0 ? saved.exitBonus : 0;
       this.supplyDay = Number.isSafeInteger(saved?.supplyDay) ? saved.supplyDay : -1;
       this.seals = bounded(saved?.seals, 9999, 1);
       this.starterBoard = saved?.starterBoard === true;
@@ -2013,7 +2066,7 @@ globalThis.siegeFortMaps = {
     }
 
     toJSON() {
-      return { reserve: this.reserve, supplyDay: this.supplyDay, seals: this.seals, starterBoard: this.starterBoard,
+      return { reserve: this.reserve, exitBonus: this.exitBonus, supplyDay: this.supplyDay, seals: this.seals, starterBoard: this.starterBoard,
         boardMisses: this.boardMisses, sealMisses: this.sealMisses, condition: this.condition, gears: this.gears, ranks: this.ranks, speedStep: this.speedStep, cleared: this.cleared, owned: this.owned,
         plateRanks: this.plateRanks, built: this.built, bag: this.bag, key: this.key, plans: this.plans, lengths: this.lengths, vertices: this.custom.vertices };
     }
@@ -2041,6 +2094,11 @@ globalThis.siegeFortMaps = {
       if (key === 'speed') this.speedStep = this.ranks.speed;
       this.save(this);
       return true;
+    }
+
+    upgradeExit() {
+      this.exitBonus++;
+      this.save(this);
     }
 
     upgradePlate(value) {
@@ -2149,9 +2207,10 @@ globalThis.siegeFortMaps = {
       const walls = this.walls(level);
       const state = initialBoards(this.count, seed, this.plateRanks);
       path[0].total = 1;
+      path[0].exitBonus = this.exitBonus;
       for (let index = 1; index < path.length; index++) {
         const point = path[index];
-        Object.assign(point, gainAtWall(walls, state, point.wall, path[index - 1].total, this.capacity));
+        Object.assign(point, previewGain(walls, state, point.wall, path[index - 1], this.capacity));
         if (!point.total) {
           point.empty = true;
           path.length = index + 1;
@@ -2423,7 +2482,7 @@ globalThis.siegeFortMaps = {
       else if (!this.level.endless) this.fort.layers.forEach((layer, i) => { layer.defense = defenseFor(index, this.level, i); });
       this.refills = 0;
       this.ammoType = 'standard';
-      this.stats = { sealsUsed: 0, total: 0, peak: 1, overheats: 0, emptied: 0, bounces: 0, hits: 0, crystal: false, gears: 0, damage: 0, board: null, unlock: null };
+      this.stats = { sealsUsed: 0, total: 0, exitBonus: 0, overflows: 0, peak: 1, overheats: 0, emptied: 0, bounces: 0, hits: 0, crystal: false, gears: 0, damage: 0, board: null, unlock: null };
       this.angle = this.level.angle;
       this.projectiles = [];
       this.time = 0;
@@ -2480,6 +2539,7 @@ globalThis.siegeFortMaps = {
       this.loaded = 1;
       this.sent = 0;
       this.volleySize = 0;
+      this.packetCount = 0;
       this.queue = [];
       this.fired = 0;
       this.heat = 0;
@@ -2503,6 +2563,8 @@ globalThis.siegeFortMaps = {
 
     get canAim() { return this.phase === 'ready' || this.phase === 'charging'; }
     get canUseCrystal() { return !this.stats.crystal && !this.sealActive; }
+    get exitBonus() { return this.workshop.exitBonus; }
+    get launchCount() { return this.loaded + this.exitBonus; }
     get ammo() {
       if (this.phase === 'ready' || this.phase === 'charging') return this.loaded;
       return this.volleySize - this.sent;
@@ -2622,14 +2684,16 @@ globalThis.siegeFortMaps = {
       const angle = this.phase === 'charging' ? Math.atan2(this.core.vy, this.core.vx) : this.direction;
       const path = previewBounces(this.core, angle, limit, this.shape);
       const state = { ...this.boardState, turns: this.boardState.turns.slice(), cooldown: this.cooldown.slice() };
-      let total = this.ammo;
+      path[0].total = this.ammo;
+      path[0].exitBonus = this.exitBonus;
       let heat = this.heat;
       for (let index = 1; index < path.length; index++) {
         const point = path[index];
         heat += point.distance / this.coreSpeed * this.heatRate;
         if (this.catches(point, heat) && (this.sealActive || heat < 100)) {
           point.caught = true;
-          point.total = total;
+          point.exitBonus = path[index - 1].exitBonus;
+          point.total = path[index - 1].total + point.exitBonus;
           path.length = index + 1;
           break;
         }
@@ -2637,7 +2701,7 @@ globalThis.siegeFortMaps = {
           path.length = index;
           break;
         }
-        const gain = gainAtWall(this.walls, state, point.wall, total, this.capacity);
+        const gain = previewGain(this.walls, state, point.wall, path[index - 1], this.capacity);
         if (!gain.total) {
           Object.assign(point, gain, { empty: true });
           path.length = index + 1;
@@ -2648,7 +2712,6 @@ globalThis.siegeFortMaps = {
           path.length = index;
           break;
         }
-        total = gain.total;
         Object.assign(point, gain);
       }
       return path;
@@ -2656,9 +2719,13 @@ globalThis.siegeFortMaps = {
 
     bounce(wall, remaining = 0) {
       const original = this.ammo;
-      const { value, total: count, cooled, flipped } = gainAtWall(this.walls, this.boardState, wall, original, this.capacity);
+      const { value, total: count, cooled, flipped, overflow } = gainAtWall(this.walls, this.boardState, wall, original, this.capacity);
       this.bounces++;
       this.stats.bounces++;
+      if (overflow) {
+        this.stats.overflows++;
+        this.workshop.upgradeExit();
+      }
       const rest = remaining * this.heatRate;
       if (count) this.heat = afterContact(this.heat - rest, cooled, this.contactHeat) + rest;
       this.loaded = count;
@@ -2670,7 +2737,7 @@ globalThis.siegeFortMaps = {
         this.orbs.push({ x: this.core.x, y: this.core.y, vx: speed * Math.cos(angle), vy: speed * Math.sin(angle), radius: 4 });
       }
       this.stats.peak = Math.max(this.stats.peak, count);
-      this.emit('bounce', { x: this.core.x, y: this.core.y, value, wall, count, cooled, flipped, gain: count - original });
+      this.emit('bounce', { x: this.core.x, y: this.core.y, value, wall, count, cooled, flipped, overflow, gain: count - original });
     }
 
     #empty() {
@@ -2689,23 +2756,25 @@ globalThis.siegeFortMaps = {
       this.guiding = null;
       this.focusLeft = 0;
       this.queue = [this.core, ...this.orbs];
-      this.volleySize = this.loaded;
+      // Only the original orbs drain from the chamber. Bonus rounds join
+      // at the muzzle and share the same render budget as the main volley.
+      this.volleySize = this.launchCount;
+      this.packetCount = Math.min(visibleLimit, this.volleySize);
+      this.stats.exitBonus += this.exitBonus;
       this.stats.total += this.volleySize;
       this.pace = this.ammoType === 'swift' ? 2 : 1;
-      this.interval = Math.min(0.062, 1.42 / this.queue.length) / this.pace;
+      this.interval = Math.min(0.062, 1.42 / this.packetCount) / this.pace;
       this.phase = 'firing';
       this.elapsed = 0;
-      this.emit('fire', { count: this.volleySize });
+      this.emit('fire', { count: this.volleySize, exitBonus: this.exitBonus });
     }
 
     spawn() {
       const spread = this.fired === 0 ? 0 : (this.random() + this.random() - 1) * (this.ammoType === 'standard' ? .76 : 1);
       const { angle, speed } = shotVector(this.angle, spread);
       const start = muzzle(this.angle);
-      // A visible mote carries a share of the ammunition. Keep the rounding remainder in the next packet.
-      const sent = Math.floor((this.fired + 1) * this.volleySize / this.queue.length);
-      const payload = sent - this.sent;
-      this.sent = sent;
+      const payload = packetPayload(this.volleySize, this.fired);
+      this.sent += payload;
       this.projectiles.push({ start, ...start, angle, speed, payload, age: 0, lead: this.fired === 0 });
       this.fired++;
       this.emit('shot', { ...start, angle, first: this.fired === 1 });
@@ -2820,7 +2889,7 @@ globalThis.siegeFortMaps = {
         if (!hit) continue;
         if (hit.kind === 'shield') this.blocked++;
         this.hitTarget(hit, point, shell);
-        this.emit('impact', { ...point, kind: hit.kind });
+        this.emit('impact', { ...point, kind: hit.kind, payload: shell.payload });
         return true;
       }
       return false;
@@ -2867,7 +2936,7 @@ globalThis.siegeFortMaps = {
           }
           this.heat = this.sealActive ? Math.min(contactHeat, rotary.safeHeat) : contactHeat;
           this.#linkWalls(this.heat);
-          this.emit('catch', { x: this.core.x, y: this.core.y, angle: this.angle, count: this.ammo });
+          this.emit('catch', { x: this.core.x, y: this.core.y, angle: this.angle, count: this.launchCount });
           this.#volley();
           return true;
         });
@@ -2894,12 +2963,12 @@ globalThis.siegeFortMaps = {
         for (let index = Math.max(1, this.fired); index < this.queue.length; index++) {
           if (this.elapsed < cannon.transit + index * this.interval) advance(this.queue[index], delta * .74, this.shape);
         }
-        while (this.fired < this.queue.length && this.elapsed >= cannon.windup + this.fired * this.interval) this.spawn();
+        while (this.fired < this.packetCount && this.elapsed >= cannon.windup + this.fired * this.interval) this.spawn();
         for (let i = this.projectiles.length - 1; i >= 0; i--) {
           if (this.fly(this.projectiles[i], delta)) this.projectiles.splice(i, 1);
         }
         if (this.embers.length) this.burn(delta);
-        if (!this.projectiles.length && !this.embers.length && this.fired === this.queue.length) {
+        if (!this.projectiles.length && !this.embers.length && this.fired === this.packetCount) {
           this.phase = 'settling';
           this.elapsed = 0;
           this.roundDamage = this.fort.damage - this.damageBefore;
@@ -2921,7 +2990,7 @@ globalThis.siegeFortMaps = {
   }
 
   globalThis.Siege = { Battle, Workshop, supplies, ammoTypes, defenseFor, towerDesigns, fortressDesign, endlessIndex, sectionSize, launchDirection, upgrades, shapes, assemble, customShape, boardTypes, plateNames, boardHelp, boardAt, initialBoards, gainAtWall, variableBoard, divides, costOfHit, platePrices, plateProfile, cooldownText, boardLabel, damageStep, heatPenalty, levels, towerStart, dailyLevel, faces, chamber, cannon, crystal, rotary, wrapAngle, bearing, boundary, keep, DEG, STEP, apothem,
-    clamp, muzzle, previewBounces, trajectory, shotVector, randomStream, LaunchGesture };
+    clamp, muzzle, previewBounces, previewCount, packetPayload, payloadBand, payloadBands, trajectory, shotVector, randomStream, LaunchGesture };
 })();
 
 </script>
@@ -3000,6 +3069,43 @@ globalThis.siegeFortMaps = {
 
   function glow(ctx, posX, posY, radius, color = 'cyan') {
     ctx.drawImage(lights[color], posX - radius, posY - radius, radius * 2, radius * 2);
+  }
+
+  // Cache a small transparent gem for each load. Large volleys reuse the
+  // same six images in both views of the chamber and along the flight path.
+  const cores = new Map();
+  function coreImage(band) {
+    if (cores.has(band)) return cores.get(band);
+    const image = surface(120);
+    const ctx = image.getContext('2d');
+    const { edge, color } = band;
+    ctx.translate(60, 60);
+    const aura = ctx.createRadialGradient(0, 0, 14, 0, 0, 60);
+    aura.addColorStop(0, color + 'aa');
+    aura.addColorStop(.36, edge + '47');
+    aura.addColorStop(1, edge + '00');
+    circle(ctx, 0, 0, 60, aura);
+    if (band.min >= 256) {
+      polygon(ctx, [-55,0, -7,-7, 0,-51, 7,-7, 55,0, 7,7, 0,51, -7,7], '#fff8bb90');
+      circle(ctx, 0, 0, 31, null, '#ffef89cb', 2.2);
+    }
+    const glass = ctx.createRadialGradient(-7, -9, 1, 0, 0, 25);
+    glass.addColorStop(0, '#ffffff');
+    glass.addColorStop(.27, color);
+    glass.addColorStop(.78, edge);
+    glass.addColorStop(1, color);
+    circle(ctx, 0, 0, 24, glass, '#18204c9c', 3);
+    circle(ctx, 0, 0, 21, null, color, 2.4);
+    circle(ctx, -6, -8, 6.5, '#fff');
+    circle(ctx, 8, 8, 3, '#ffffffba');
+    if (band.min >= 256) circle(ctx, 0, 0, 14, '#fffde0');
+    cores.set(band, image);
+    return image;
+  }
+
+  function drawCore(ctx, x, y, band, radius = band.radius) {
+    const s = radius * 2.5;
+    ctx.drawImage(coreImage(band), x - s, y - s, 2 * s, 2 * s);
   }
 
   function shellOutline(ctx, shape, radius, fill, stroke, width) {
@@ -3452,7 +3558,8 @@ globalThis.siegeFortMaps = {
         const stride = Math.ceil((game.orbs.length + 1) / 12);
         for (let i = stride - 1; i < game.orbs.length; i += stride) {
           const orb = game.orbs[i];
-          circle(ctx, orb.x, orb.y, 10, '#a7ffff');
+          const band = Siege.payloadBand(Siege.packetPayload(game.loaded, i + 1));
+          circle(ctx, orb.x, orb.y, 6 + band.radius, band.color);
         }
       } else if (game.phase === 'firing' && !effects.reduced) {
         const links = game.allOpen && game.ammo ? conduits(game.gate, shape) : null;
@@ -3653,7 +3760,10 @@ globalThis.siegeFortMaps = {
       if (game.phase === 'charging') {
         ctx.save();
         ctx.globalAlpha = 1 - .42 * clamp(game.orbs.length / 160, 0, 1);
-        for (const orb of game.orbs) this.orb(ctx, orb.x, orb.y);
+        for (let i = 0; i < game.orbs.length; i++) {
+          const orb = game.orbs[i];
+          this.orb(ctx, orb.x, orb.y, Siege.packetPayload(game.loaded, i + 1));
+        }
         ctx.restore();
         this.trail(ctx, effects.trail);
       }
@@ -3721,7 +3831,12 @@ globalThis.siegeFortMaps = {
       ctx.restore();
     }
 
-    orb(ctx, posX, posY) {
+    orb(ctx, posX, posY, payload) {
+      if (payload > 1) {
+        const band = Siege.payloadBand(payload);
+        drawCore(ctx, posX, posY, band, 1.4 + band.radius * .49);
+        return;
+      }
       glow(ctx, posX, posY, 13);
       circle(ctx, posX, posY, 3.6, '#ecffff', '#79fdff', 1.2);
     }
@@ -3752,9 +3867,12 @@ globalThis.siegeFortMaps = {
           posX += (gate.x - orb.x) * travel * travel;
           posY += (gate.y - orb.y) * travel * travel;
         }
-        if (miniature) circle(ctx, posX, posY, index ? 10 : 24, index ? '#a7ffff' : '#fff09a');
-        else if (index === 0) leadBall(ctx, posX, posY, 0, false);
-        else this.orb(ctx, posX, posY);
+        const payload = Siege.packetPayload(game.loaded, index);
+        if (miniature) {
+          const band = Siege.payloadBand(payload);
+          circle(ctx, posX, posY, index ? 6 + band.radius : 24, index ? band.color : '#fff09a');
+        } else if (index === 0) leadBall(ctx, posX, posY, 0, false);
+        else this.orb(ctx, posX, posY, payload);
       }
     }
 
@@ -3775,7 +3893,7 @@ globalThis.siegeFortMaps = {
     }
   }
 
-  Object.assign(Siege, { ChamberArt, surface, polygon, circle, glow, gradient, tau });
+  Object.assign(Siege, { ChamberArt, surface, polygon, circle, glow, drawCore, gradient, tau });
 })();
 
 </script>
@@ -3881,15 +3999,24 @@ globalThis.siegeFortMaps = {
         const posY = chamber.y + data.y;
         const bonus = data.value < 0;
         const loss = data.gain < 0;
-        const color = loss ? 'red' : data.value === -3 ? 'gold' : bonus ? 'magenta' : 'cyan';
+        const color = loss ? 'red' : data.overflow || data.value === -3 ? 'gold' : bonus ? 'magenta' : 'cyan';
         this.flashes[data.wall] = 1;
         this.burst(posX, posY, color, bonus ? 26 : 11, 154, true);
-        this.ring(posX, posY, loss ? '#ff8762' : bonus ? '#ffe8a6' : '#6ffaff', bonus ? 64 : 31, .28);
+        this.ring(posX, posY, loss ? '#ff8762' : bonus || data.overflow ? '#ffe8a6' : '#6ffaff', bonus ? 64 : 31, .28);
+        const x = posX - faces[data.wall].x * 30;
+        const y = posY - faces[data.wall].y * 40;
+        if (data.overflow) {
+          // In a tight corner, keep the newest upgrade readable.
+          const previous = this.labels.find(label => label.exit);
+          const award = { x, y, age: 0, duration: .55, text: '出口 +1', color: '#ffe777', size: 26, exit: true };
+          if (previous) Object.assign(previous, award);
+          else this.labels.push(award);
+        }
         if (data.count && (data.gain || data.cooled)) {
-          const amount = loss ? '−' + -data.gain : '+' + data.gain;
-          const label = data.flipped ? amount + ' → ×2' : amount + (data.cooled ? ' 散热' : '');
+          const amount = loss ? '−' + -data.gain : data.gain ? '+' + data.gain : '';
+          const label = data.flipped ? amount + ' → ×2' : (amount + (data.cooled ? ' 散热' : '')).trim();
           this.labels.push({
-            x: posX - faces[data.wall].x * 30, y: posY - faces[data.wall].y * 40, age: 0, duration: .65,
+            x, y: data.overflow ? y + 39 : y, age: 0, duration: .65,
             text: label, color: data.flipped || bonus ? '#ffe777' : loss ? '#ffaf87' : '#b2ffff',
             size: bonus ? 41 : data.cooled ? 24 : 30
           });
@@ -3983,7 +4110,9 @@ globalThis.siegeFortMaps = {
         const blocked = data.kind === 'shield';
         this.burst(data.x, data.y, blocked ? 'magenta' : data.kind === 'ground' ? 'stone' : game.frozen ? 'cyan' :
           game.ammoType === 'fire' ? 'red' : 'gold', 7, 208);
-        this.ring(data.x, data.y, blocked ? '#fbc3ff' : Siege.ammoTypes[game.ammoType].color, 20 + Math.random() * 30, .23, false);
+        const band = Siege.payloadBand(data.payload);
+        const tint = blocked ? '#fbc3ff' : data.payload > 1 ? band.color : Siege.ammoTypes[game.ammoType].color;
+        this.ring(data.x, data.y, tint, 20 + Math.random() * 30 + (band.radius - 4.4) * 3, .23, false);
         if (data.kind === 'ward' || data.kind === 'castle') {
           this.impactY = data.y;
           this.damageFlash = .8;
@@ -4869,24 +4998,87 @@ globalThis.siegeFortMaps = {
     }
   }
 
-  function drawProjectiles(ctx, game) {
-    const spec = Siege.ammoTypes[game.ammoType];
-    ctx.save();
+  // The tracer carries the ammo identity; the core carries the packet size.
+  // Paint one texture per ammo type so no gradients are built during a burst.
+  const traces = new Map();
+  function tracer(type) {
+    if (traces.has(type)) return traces.get(type);
+    const image = surface(256, 96);
+    const ctx = image.getContext('2d');
+    ctx.scale(2, 2);
+    ctx.translate(100, 24);
+    const { color, trail } = Siege.ammoTypes[type];
+    const streak = (...colors) => gradient(ctx.createLinearGradient(-100, 0, 0, 0), ...colors);
+    const haze = streak(trail + '0a', trail + 'b6', trail + 'ff');
+    const light = streak(color + '00', color, '#fffff7');
     ctx.lineCap = 'round';
-    for (const shell of game.projectiles) {
-      const { x: posX, y: posY, angle, speed, start, age } = shell;
-      const tail = trajectory(angle, speed, start, Math.max(0, age - .066));
-      const mid = trajectory(angle, speed, start, Math.max(0, age - .032));
-      const gold = game.charged || shell.lead;
-      line(ctx, tail.x, tail.y, posX, posY, spec.trail + (gold ? 'cf' : '85'), gold ? 9 : 7);
-      line(ctx, mid.x, mid.y, posX, posY, gold ? '#fff572' : spec.color, gold ? 5.5 : 4);
-      glow(ctx, posX, posY, shell.lead ? 31 : 17, gold ? 'gold' : spec.tint);
-      circle(ctx, posX, posY, shell.lead ? 7 : 4.4, '#ffffff');
+    if (type === 'pierce') {
+      polygon(ctx, [-100,0, -4,-9, 21,0, -4,9], haze);
+      polygon(ctx, [-99,0, 0,-2.6, 23,0, 0,2.6], light);
+      polygon(ctx, [-28,-14, 25,0, -28,14, -12,0], '#eb7412', '#fff4ac', 2.2);
+      polygon(ctx, [-20,-8, 24,0, -20,8], '#fff8c5');
+    } else if (type === 'fire') {
+      polygon(ctx, [-100,2, -61,-7, -74,-12, -33,-10, -42,-18, -4,-10, 5,0,
+        -4,10, -64,15, -46,7], haze);
+      polygon(ctx, [-92,1, -45,-3, -54,-10, -20,-6, -28,-12, 0,-8, 0,7,
+        -46,10, -31,4], streak('#ff310000', '#ff491b', '#ffcf41'));
+      polygon(ctx, [-70,0, -29,-2, -38,-6, 0,-4, 0,4, -48,6, -35,1], light);
+      circle(ctx, -65, 10, 2, '#ffd359');
+      circle(ctx, -50, -14, 1.7, '#ff6b24');
+    } else if (type === 'frost') {
+      polygon(ctx, [-98,0, -9,-9, 8,0, -9,9], haze);
+      for (const sign of [-1, 1]) {
+        polygon(ctx, [-65,14*sign, -31,5*sign, -10,5*sign, -36,12*sign], '#639cff', '#cbfcff', 1.2);
+        polygon(ctx, [-21,0, -7,15*sign, 9,7*sign, 13,0], '#3a8be6', '#d7fffe', 1.6);
+      }
+      polygon(ctx, [-99,0, -35,-5, -4,0, -35,5], light);
+      polygon(ctx, [-74,0, -66,-4, -58,0, -66,4], '#e3ffff');
+    } else if (type === 'swift') {
+      for (const sign of [-1, 1]) {
+        polygon(ctx, [-100,11*sign, -9,3*sign, 1,2*sign, -9,12*sign], haze);
+        line(ctx, -98,9*sign, -4,5*sign, light, 2.7);
+      }
+      polygon(ctx, [-72,3, -28,-9, -34,-2, -3,-5, -38,9, -33,2], '#f8cbff');
+    } else {
+      polygon(ctx, [-100,0, -3,-8, 3,0, -3,8], haze);
+      line(ctx, -92,0, 0,0, light, 4.5);
     }
+    traces.set(type, image);
+    return image;
+  }
+
+  function drawShell(ctx, type, band, x, y, angle, length, charged, lead) {
+    const radius = band.radius;
+    const width = .67 + radius * .079;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.drawImage(tracer(type), -length, -24 * width, 1.28 * length, 48 * width);
     ctx.restore();
+    if (lead) glow(ctx, x, y, radius * 2.4 + 14, 'gold');
+    if (charged || lead) circle(ctx, x, y, radius + (lead ? 3.1 : 1.5), null, '#fff09c', lead ? 2.4 : 1.8);
+    Siege.drawCore(ctx, x, y, band);
+  }
+
+  function drawProjectiles(ctx, game) {
+    for (const shell of game.projectiles) {
+      const { x, y, angle, speed, start, age, payload } = shell;
+      const band = Siege.payloadBand(payload);
+      const tail = trajectory(angle, speed, start, Math.max(0, age - .064 - band.radius * .002));
+      const dx = x - tail.x, dy = y - tail.y;
+      drawShell(ctx, game.ammoType, band, x, y, Math.atan2(dy, dx), Math.hypot(dx, dy), game.charged, shell.lead);
+    }
   }
 
   class Renderer {
+    static ammoSample(type, payload) {
+      const image = surface(192, 104);
+      const ctx = image.getContext('2d');
+      ctx.scale(2, 2);
+      drawShell(ctx, type, Siege.payloadBand(payload), 70, 18, -.32, 72, false, false);
+      return image;
+    }
+
     constructor(canvas, images) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d', { alpha: false });
@@ -5918,7 +6110,7 @@ globalThis.siegeFortMaps = {
   function growthPanel(host, shop, change, castle) {
     const copy = {
       preview: ['bounce', '每级多预演一碰，工坊和战场共用。'],
-      capacity: ['shell', '每级容量翻倍，满级可装 65,536 发。'],
+      capacity: ['shell', '容量每级翻倍，最高 65,536 发。'],
       speed: ['bolt', '金球在仓内更快，炮弹抛物线不变。'],
       heat: ['flame', '飞行和碰壁共用更大的热量上限。']
     };
@@ -5949,7 +6141,7 @@ globalThis.siegeFortMaps = {
       find('#slower').disabled = !shop.speedStep;
       find('#faster').disabled = shop.speedStep === shop.ranks.speed;
       find('.speed-dial b').textContent = format('speed', shop.speedStep);
-      find('#trainNote').textContent = message || '强化永久生效，所有弹仓共享。维修也要用齿轮。';
+      find('#trainNote').textContent = message || '出口每炮 +' + shop.exitBonus + ' 发 · 每次溢出永久 +1，所有弹仓共享。';
     }
 
     host.addEventListener('click', event => {
@@ -6099,9 +6291,9 @@ globalThis.siegeFortMaps = {
       const depth = path.length - 1;
       step = Math.min(step, depth);
       const target = path[step || depth];
-      const caption = step ? '第 ' + step + ' 碰 ' + boardLabel(target.value) + ' · ' + target.total + ' 发' :
-        depth <= 4 ? depth + ' 碰　' + path.slice(1).map(point => point.total).join(' → ') :
-        depth + ' 碰预估 · ' + target.total + ' 发';
+      const caption = step ? '第 ' + step + ' 碰 ' + boardLabel(target.value) + ' · ' + Siege.previewCount(target) + ' 发' :
+        depth <= 4 && !target.exitBonus ? depth + ' 碰　' + path.slice(1).map(Siege.previewCount).join(' → ') :
+        depth + ' 碰预估 · ' + Siege.previewCount(target) + ' 发';
       find('#trial b').textContent = target.empty ? '第 ' + (step || depth) + ' 碰 · 打空' : caption;
       find('#trial b').classList.toggle('loss', !!target.empty);
       ctx.save();
@@ -6233,7 +6425,8 @@ globalThis.siegeFortMaps = {
         if (!step) message('已显示整段预演。去「炮台养成」可增加预演碰数。');
         else {
           const side = '第 ' + (point.wall + 1) + ' 边';
-          const cause = point.empty ? '耗尽光弹，本炮打空' : point.flipped ? '减法倒数结束，下一次变成 ×2' :
+          const cause = point.empty ? '耗尽光弹，本炮打空' : point.overflow ? '超出容量，实战时出口永久 +1' :
+            point.flipped ? '减法倒数结束，下一次变成 ×2' :
             (point.cooling ? '冷却中，' : '') + '本次 ' + boardLabel(point.value) + (point.cooled ? '，降温 2%' : '');
           message(side + ' · ' + cause + '。预演假设中途不接球。', !!point.empty);
         }
@@ -6391,7 +6584,7 @@ globalThis.siegeFortMaps = {
   const find = selector => document.querySelector(selector);
   const byId = id => document.getElementById(id);
   const elements = ['game', 'field', 'hud', 'number', 'place', 'shells', 'enemy', 'life', 'hp', 'floorLabel', 'roundLabel', 'supply', 'reserve', 'armor', 'ammoSwitch', 'ammoName',
-    'bench', 'condition', 'action', 'item', 'itemInfo', 'stock', 'count', 'status', 'percent', 'hint', 'help', 'pause', 'sound', 'veil',
+    'bench', 'condition', 'action', 'item', 'itemInfo', 'stock', 'count', 'exitBonus', 'status', 'percent', 'hint', 'help', 'pause', 'sound', 'veil',
     'dialog', 'content', 'close', 'title', 'choices', 'loading', 'aim', 'launchIcon', 'launchDegrees', 'degrees', 'endless'];
   const ui = Object.fromEntries(elements.map(id => [id, byId(id)]));
   const icon = name => '<svg aria-hidden="true"><use href="#i-' + name + '"/></svg>';
@@ -6525,8 +6718,8 @@ globalThis.siegeFortMaps = {
       hint('即将接球，但<b>弹道偏了</b>！快转动出口', 'rotate', true);
     } else if (linedUp) {
       const limit = game.level.endless ? '每层一次' : '每局一次';
-      if (catchNext && game.ammo === 1) hint('只有 <b>1 颗</b>　·　穿晶也会用掉机会', 'gem');
-      else if (charging && catchNext) hint('即将齐射 <b>' + game.ammo + ' 颗</b>　·　穿晶整炮 ×2', 'gem');
+      if (catchNext && game.launchCount === 1) hint('只有 <b>1 颗</b>　·　穿晶也会用掉机会', 'gem');
+      else if (charging && catchNext) hint('即将齐射 <b>' + game.launchCount + ' 颗</b>　·　穿晶整炮 ×2', 'gem');
       else hint('<b>已对准星晶</b>　·　穿晶整炮 ×2，' + limit, 'gem');
     } else if (charging && catchNext) {
       hint(game.heat < 55 ? '<b>下一碰就发射</b>　·　想多弹就转开' : '<strong>已对准' + targetName() + '</strong>　·　下一碰自动齐射', 'aim');
@@ -6556,7 +6749,7 @@ globalThis.siegeFortMaps = {
     } else if (game.focusLeft > 0) {
       hint('慢放中　·　<b>拖出口</b>接球，<strong>绿弧内</strong>能瞄准', 'clock');
     } else if (game.ammo === game.capacity) {
-      hint('已满仓 <b>' + game.capacity + ' 发</b>　·　转到绿弧内接球', 'rotate');
+      hint('弹仓已满　·　每次溢出<b>永久加弹 +1</b>', 'shell');
     } else if (game.bounces < 2) {
       hint('起球方向已锁定　·　拖<b>外圈</b>转炮口接球', 'rotate');
     } else if (game.canUseCrystal && game.heat < 70) {
@@ -6596,16 +6789,19 @@ globalThis.siegeFortMaps = {
       guideCatch(prediction);
     } else if (game.guiding) {
       const forecast = game.preview().slice(1);
-      const counts = forecast.length <= 4 ? forecast.map(point => point.total).join(' → ') :
-        forecast[0].total + ' → … → ' + forecast.at(-2).total + ' → ' + forecast.at(-1).total;
+      // Only the final point needs the outlet bonus. Repeating it at every
+      // bounce obscures the plate sequence on narrow screens.
+      const counts = forecast.map((point, i) => i === forecast.length - 1 ? Siege.previewCount(point) : point.total);
+      if (counts.length > 4) counts.splice(1, counts.length - 3, '…');
+      const sequence = counts.join(' → ');
       const end = forecast.at(-1)?.caught ? ' 接球' : '';
-      if (forecast[0]?.caught && game.canUseCrystal && prediction.throughGem) {
+      if (forecast[0]?.caught && forecast[0].total === 1 && game.canUseCrystal && prediction.throughGem) {
         hint('松手按 <b>' + ui.launchDegrees.textContent + '</b> 起球　·　仅 1 颗也会用掉星晶', 'gem');
       } else if (game.guiding.repeat) {
-        hint('松手沿用 <b>' + ui.launchDegrees.textContent + '</b>　·　拖远调整方向', 'pointer');
+        hint('松手沿用 <b>' + ui.launchDegrees.textContent + '</b>　·　拖开后可微调', 'pointer');
       } else if (!forecast.length) hint('热量过高！快找最近的出口', 'flame', true);
       else if (forecast.at(-1).empty) hint('第 ' + forecast.length + ' 碰会<b>耗尽光弹</b>　·　转向或提前接球', 'bounce', true);
-      else hint('松手起球　·　' + forecast.length + ' 碰预估 <b>' + counts + end + '</b>', 'bounce');
+      else hint('松手起球　·　' + forecast.length + ' 碰预估 <b>' + (sequence.length > 25 ? counts.at(-1) : sequence) + end + '</b>', 'bounce');
     } else {
       hint(game.phase === 'won' ? '<b>' + defeated() + '！</b>' : '炮次耗尽', 'castle');
     }
@@ -6633,7 +6829,7 @@ globalThis.siegeFortMaps = {
     const heat = Math.floor(game.heat);
     const danger = charging && !game.sealActive && heat >= 80;
     const tower = game.fort;
-    const key = [workshop.condition, workshop.reserve, game.phase, tower.display, tower.shownHp, game.ammoType, game.emptied, game.capacity, game.ammo, game.fort.health, game.rounds, heat, game.angle, game.bounces,
+    const key = [workshop.condition, workshop.reserve, game.phase, tower.display, tower.shownHp, game.ammoType, game.emptied, game.capacity, game.ammo, game.exitBonus, game.fort.health, game.rounds, heat, game.angle, game.bounces,
       game.focusUsed, game.focusLeft > 0, game.sealActive, game.allOpen, game.gateItems, game.rewarded,
       game.charged, game.crystalCrossed, game.guiding?.repeat, game.direction, workshop.previewDepth].join(',');
     if (key === lastHud) return;
@@ -6672,11 +6868,16 @@ globalThis.siegeFortMaps = {
     ui.condition.textContent = '耐久 ' + workshop.condition;
     ui.count.textContent = game.ammo;
     ui.count.classList.toggle('large', game.ammo >= 1000);
-    ui.count.classList.toggle('full', game.ammo === game.capacity);
+    ui.count.classList.toggle('full', game.canAim && game.ammo === game.capacity);
+    // While firing the counter already includes the extra rounds.
+    const exitBonus = game.canAim || game.emptied || game.phase === 'overheated' ? game.exitBonus : 0;
+    ui.exitBonus.hidden = !exitBonus;
+    ui.exitBonus.textContent = exitBonus ? (exitBonus < 1000 ? '出口 +' : '+') + exitBonus : '';
     const type = Siege.ammoTypes[game.ammoType];
     ui.ammoName.textContent = type.name;
     ui.ammoSwitch.disabled = game.phase !== 'ready';
-    ui.ammoSwitch.title = (ui.ammoSwitch.disabled ? '起球前可换弹' : '点击换弹 (1–5)') + ' · 容量 ' + game.capacity;
+    ui.ammoSwitch.title = (ui.ammoSwitch.disabled ? '起球前可换弹' : '点击换弹 (1–5)') + ' · 容量 ' + game.capacity +
+      (exitBonus ? ' · 出口每炮永久 +' + exitBonus + ' 发' + (game.canAim ? '，共 ' + game.launchCount + ' 发' : '') : '');
     ui.ammoSwitch.setAttribute('aria-label', type.name + ' ' + game.ammo + ' 发，' + ui.ammoSwitch.title);
     ui.ammoSwitch.style.setProperty('--ammo-color', type.color);
     ui.ammoSwitch.style.setProperty('--ammo-trail', type.trail);
@@ -6714,7 +6915,7 @@ globalThis.siegeFortMaps = {
     const locked = game.phase !== 'ready';
     ui.launchIcon.setAttribute('href', locked ? '#i-lock' : '#i-bounce');
     ui.launchDegrees.textContent = Number(wrapAngle(-game.direction / DEG).toFixed(1)) + '°';
-    ui.launchDegrees.parentElement.title = locked ? '本炮起球方向已锁定' : '仓内轻点或短滑沿用当前角度，拖远调整方向';
+    ui.launchDegrees.parentElement.title = locked ? '本炮起球方向已锁定' : '轻点或短滑沿用当前角度，拖开后可回拉微调';
     ui.action.hidden = !charging;
     ui.action.disabled = !charging || game.focusUsed;
     ui.action.classList.toggle('running', game.focusLeft > 0);
@@ -6978,6 +7179,7 @@ globalThis.siegeFortMaps = {
       (stats.board === 'cool' ? '−3 → −2 → −1 → ×2' : Siege.boardLabel(stats.board)) + '</b>');
     if (stats.board === 0) loot.push('板已满，换成齿轮');
     if (won && stats.board === null) loot.push('再过至多 ' + (Siege.supplies.boardGuarantee - workshop.boardMisses) + ' 关掉板');
+    if (stats.overflows) loot.push('<b>出口永久 +' + stats.overflows + '（每炮 +' + game.exitBonus + '）</b>');
     if (game.rewarded) loot.push('<b>六合归一 +1</b>');
     if (stats.gears) loot.push('齿轮 +' + stats.gears);
     if (stats.emptied) loot.push('<em>打空 ' + stats.emptied + ' 炮</em>');
@@ -6993,7 +7195,8 @@ globalThis.siegeFortMaps = {
         metric('破盾层数', endless ? game.fort.broken : game.fort.broken + '/' + game.fort.layers.length)) +
       metric('总伤害', game.fort.damage) + '</div>' +
       '<p class="prize' + (stats.crystal ? ' lit' : '') + '">' + icon('gem') + crystalText + '</p>' +
-      '<p class="summary">发射 ' + stats.total + ' 颗 · 反弹 ' + stats.bounces + ' 次 · ' + (game.usedReserve ? '已补发 1 炮' : '六合归一 ×' + game.gateItems) + '</p>' +
+      '<p class="summary">发射 ' + stats.total + ' 颗' + (stats.exitBonus ? '（含出口加弹 ' + stats.exitBonus + ' 颗）' : '') +
+      ' · 反弹 ' + stats.bounces + ' 次 · ' + (game.usedReserve ? '已补发 1 炮' : '六合归一 ×' + game.gateItems) + '</p>' +
       '<div class="loot">' + (stats.unlock ? '<strong>解锁' + stats.unlock + '弹仓</strong>' : '') +
       (loot.length ? '<span>' + loot.join('　') + '</span>' : '') +
       '<button id="resultBench">' + icon('cog') + '前往工坊 · 耐久 ' + workshop.condition + ' ›</button></div>';
@@ -7093,7 +7296,6 @@ globalThis.siegeFortMaps = {
   }
 
   const ammoKeys = Object.keys(Siege.ammoTypes);
-  const ammoIcons = { standard: 'shell', pierce: 'pierce', fire: 'flame', frost: 'frost', swift: 'bolt' };
   function selectAmmo(type) {
     if (!game.selectAmmo(type)) return;
     if (modal === 'ammo') dismiss();
@@ -7130,7 +7332,9 @@ globalThis.siegeFortMaps = {
     ui.title.textContent = '选择弹种';
     ui.content.innerHTML = '<div class="defense-info">' + name + ' <b>' + health + '</b>　' +
       (defense.counter ? Siege.ammoTypes[defense.counter].name + '伤害 ×2' : castle ? '瞄准城墙或屋顶' : '所有弹种都能破盾') +
-      '</div>' + (castle ? '' : floorRoute()) + '<div class="ammo-grid"></div><div class="switch-note">起球前免费换弹 · 不改变炮口角度和抛物线</div>';
+      '</div>' + (castle ? '' : floorRoute()) + '<div class="ammo-grid"></div>' +
+      '<div class="switch-note">点色阶预览外观 · 数字为每颗载弹量</div>' +
+      '<div class="payload-scale" role="group" aria-label="仅预览外观"></div>';
     const grid = find('.ammo-grid');
     for (const [index, type] of ammoKeys.entries()) {
       const spec = Siege.ammoTypes[type];
@@ -7141,12 +7345,29 @@ globalThis.siegeFortMaps = {
       button.style.setProperty('--ammo-trail', spec.trail);
       button.setAttribute('aria-pressed', active);
       button.classList.toggle('recommended', !!counter);
-      button.innerHTML = '<i>' + icon(ammoIcons[type]) + '</i><span><strong>' + spec.name +
+      button.innerHTML = '<span><strong>' + spec.name +
         (counter ? '<em>克制 ×2</em>' : '') + '</strong><small>' + (castle ? castleAmmo[type] : spec.detail) + '</small></span>' +
         '<b>' + (active ? '已装填' : '换弹') + '</b>';
+      button.prepend(Renderer.ammoSample(type, 1));
       button.title = spec.name + ' (' + (index + 1) + ')';
       button.onclick = () => selectAmmo(type);
       grid.append(button);
+    }
+    // This is a visual key only. It never changes the loadout or fires a shot.
+    const scale = find('.payload-scale');
+    for (const band of Siege.payloadBands) {
+      const chip = document.createElement('button');
+      chip.setAttribute('aria-label', '预览' + band.name + '弹芯，每颗 ' + band.min + ' 发');
+      chip.setAttribute('aria-pressed', band.min === 1);
+      chip.style.setProperty('--orb', band.color);
+      chip.style.setProperty('--rim', band.edge);
+      chip.style.setProperty('--diameter', band.radius * 2 + 4 + 'px');
+      chip.textContent = band.min;
+      chip.onclick = () => {
+        for (const item of scale.children) item.setAttribute('aria-pressed', item === chip);
+        grid.querySelectorAll('canvas').forEach((image, i) => image.replaceWith(Renderer.ammoSample(ammoKeys[i], band.min)));
+      };
+      scale.append(chip);
     }
     choice('返回战场', true, dismiss);
   }
@@ -7162,9 +7383,10 @@ globalThis.siegeFortMaps = {
         '每局一次，通关后收藏。' + (castle ? '一炮攻破城堡' : '一炮拆完整塔') + '可得三星。'));
     const pages = [
       ['旋转接球',
-        lesson('bounce', '仓内短滑沿用角度，拖远调整', '轻点或短滑，沿用当前角度起球。拖远可重新瞄准，拖回按下的位置可恢复原角度。松手后只能转炮口。每炮可慢放一次，持续 3 秒。') +
+        lesson('bounce', '短滑沿用角度，拖开后可微调', '仓内轻点或短滑，沿用当前角度起球。拖开后，金球始终朝指尖瞄准，回拉也能微调。松手后只能转炮口。每炮可慢放一次，持续 3 秒。') +
         lesson('rotate', '拖外圈，出口和炮口一起转', '转开出口继续攒弹，接住金球自动齐射。绿弧指向' + (castle ? '城堡实体' : '当前层的护盾') + '，红叉表示首发会落空或被拦截。') +
         lesson('clock', '看板面预估弹量', '板面显示下一碰的效果，蓝标是剩余冷却碰数。带骰子的板会变动。逆转板依次扣 3、2、1 发再变成 ×2。归零算打空。') +
+        lesson('shell', '每次溢出，每炮永久 +1 发', '一碰超出容量，无论溢出多少，今后每炮都多发 1 颗。接球时加弹，打空、炸膛和重玩都保留。') +
         lesson('flame', '高热时转向橙色落点', '提前接球排弹可以保住耐久。炸膛会损失 1 炮和 ' + Siege.damageStep + ' 耐久，升温加快 ' + Siege.heatPenalty + '%。')],
       castle ? ['直击城堡',
         lesson('castle', '瞄准城墙和屋顶', '前 6 关直接攻击建筑，红条是整座城堡的城防。桥洞、缺口和地面不计伤害。') +
@@ -7181,6 +7403,7 @@ globalThis.siegeFortMaps = {
         lesson('shell', '起手 3 炮 · 无尽塔破层补炮', '无尽塔每破一层补 1 炮，最多存 3 炮。炮次耗尽可免费重试，也可消耗 1 枚备用炮弹续打，每局限一次。') +
         lesson('cog', '补给站与维修', '点炮次旁的补给箱，每天领 1 枚备用炮弹，或用 ' + rules.price + ' 齿轮制作。' + (castle ? '城防减半和攻破城堡各得' : '击破底层和整塔各得') + ' 1 齿轮。工坊用 1 齿轮修复 ' + Siege.damageStep + ' 耐久。') +
         lesson('bounce', '收集反射板', '首次通关送 +8 板。之后每次通关有 ' + Math.round(rules.boardRate * 100) + '% 概率掉板，第 ' + rules.boardGuarantee + ' 次保底。在工坊换板、拼仓，升级可看更长的预演。') +
+        lesson('bolt', '弹芯越大，每颗代表的发数越多', '弹芯颜色随载弹量变化，尾迹区分弹种。起球前点左下角光弹可免费换弹，也能预览六档外观。') +
         lesson('seal', '六合归一', '封住出口，热量到 ' + rotary.linkHeat + '% 时全仓接通，本炮无法激活星晶。初始 1 个，全程不用它通关有 ' + Math.round(rules.sealRate * 100) + '% 概率再得 1 个，第 ' + rules.sealGuarantee + ' 次保底。')]
     ];
     ui.title.textContent = '玩法说明';
