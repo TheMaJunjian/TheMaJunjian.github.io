@@ -777,7 +777,12 @@ footer {
 }
 .ammo-grid button[aria-pressed="true"] { border-color: #ffde8a; background: linear-gradient(#544338, #362f42); }
 .ammo-grid button.recommended { border-color: #75f3d0; }
-.ammo-grid canvas { flex: none; width: 90px; height: auto; filter: drop-shadow(0 0 5px var(--ammo-trail)); }
+.ammo-grid button i {
+  flex: none; display: grid; place-items: center; border-radius: 50%; width: 58px; height: 58px; color: var(--ammo-color);
+  background: radial-gradient(circle at 50% 60%, #193552 26%, #0d2038 54%, var(--ammo-trail)); border: 2px solid var(--ammo-color);
+  box-shadow: 0 3px 0 #07152c;
+}
+.ammo-grid svg { width: 34px; height: 34px; filter: drop-shadow(0 0 6px var(--ammo-trail)); }
 .ammo-grid strong { color: var(--ammo-color); font-size: 23px; }
 .ammo-grid small { display: block; color: #d6eaff; margin-top: 3px; font-size: 17px; }
 .ammo-grid b { flex: none; margin-left: auto; font-size: 19px; }
@@ -806,20 +811,6 @@ footer {
 .guide-pages { display: grid; font-size: 20px; line-height: 1.5; }
 .guide-pages section { grid-area: 1 / 1; min-width: 0; }
 .guide-pages section[aria-hidden="true"] { visibility: hidden; }
-.payload-scale {
-  display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 8px;
-  text-align: center; font: 700 18px/1.5 var(--digits); color: #fff;
-}
-.payload-scale button {
-  display: grid; grid-template-rows: 34px auto; align-items: center; justify-items: center;
-  padding: 3px; border-radius: 12px; background: #0a1e39; border: 2px solid #354c68;
-}
-.payload-scale button[aria-pressed="true"] { border-color: var(--orb); background: #25415e; color: var(--orb); }
-.payload-scale button::before {
-  content: ""; width: var(--diameter); height: var(--diameter); border-radius: 50%;
-  background: radial-gradient(circle at 36% 28%, #fff 8%, var(--orb) 30%, var(--rim) 70%, var(--orb));
-  border: 1px solid var(--orb); box-shadow: 0 0 9px var(--rim);
-}
 .guide-route { padding: 10px 0; }
 .guide-route .floor-route { margin: 12px 0 0; font-size: 15px; }
 #dialog .guide-route .floor-route b { font-size: 16px; }
@@ -1685,27 +1676,6 @@ globalThis.siegeFortMaps = {
   const clamp = (value, low, high) => Math.max(low, Math.min(value, high));
   const chamber = { x: 270, y: 409, radius: 190, frame: 222, capacity: 256 };
   const visibleLimit = 256; // Each rendered orb may carry several logical rounds.
-  // Use the same integer distribution for the orbs in the chamber and the volley.
-  // The outlet adds its permanent rounds only when the volley is formed.
-  function packetPayload(total, index) {
-    if (total <= visibleLimit) return 1;
-    return Math.floor((index + 1) * total / visibleLimit) - Math.floor(index * total / visibleLimit);
-  }
-  const payloadBands = [
-    { min: 1,   name: '冰蓝', color: '#82f8ff', edge: '#208fea', radius: 4.4 },
-    { min: 2,   name: '翠绿', color: '#52ffbc', edge: '#009562', radius: 5.7 },
-    { min: 4,   name: '紫晶', color: '#dba0ff', edge: '#8331ec', radius: 7 },
-    { min: 16,  name: '绯红', color: '#ff808b', edge: '#e31a4b', radius: 8.4 },
-    { min: 64,  name: '琥珀', color: '#ffc348', edge: '#ed640c', radius: 10.2 },
-    { min: 256, name: '白金', color: '#fff7af', edge: '#ffae17', radius: 12.5 }
-  ];
-  function payloadBand(payload) {
-    for (let i = payloadBands.length - 1; i > 0; i--) {
-      if (payload >= payloadBands[i].min) return payloadBands[i];
-    }
-    return payloadBands[0];
-  }
-
   function geometry(vertices) {
     const count = vertices.length;
     const faces = vertices.map((start, index) => {
@@ -2773,8 +2743,10 @@ globalThis.siegeFortMaps = {
       const spread = this.fired === 0 ? 0 : (this.random() + this.random() - 1) * (this.ammoType === 'standard' ? .76 : 1);
       const { angle, speed } = shotVector(this.angle, spread);
       const start = muzzle(this.angle);
-      const payload = packetPayload(this.volleySize, this.fired);
-      this.sent += payload;
+      // The integer remainder is distributed across the visible flight paths.
+      const sent = Math.floor((this.fired + 1) * this.volleySize / this.packetCount);
+      const payload = sent - this.sent;
+      this.sent = sent;
       this.projectiles.push({ start, ...start, angle, speed, payload, age: 0, lead: this.fired === 0 });
       this.fired++;
       this.emit('shot', { ...start, angle, first: this.fired === 1 });
@@ -2990,7 +2962,7 @@ globalThis.siegeFortMaps = {
   }
 
   globalThis.Siege = { Battle, Workshop, supplies, ammoTypes, defenseFor, towerDesigns, fortressDesign, endlessIndex, sectionSize, launchDirection, upgrades, shapes, assemble, customShape, boardTypes, plateNames, boardHelp, boardAt, initialBoards, gainAtWall, variableBoard, divides, costOfHit, platePrices, plateProfile, cooldownText, boardLabel, damageStep, heatPenalty, levels, towerStart, dailyLevel, faces, chamber, cannon, crystal, rotary, wrapAngle, bearing, boundary, keep, DEG, STEP, apothem,
-    clamp, muzzle, previewBounces, previewCount, packetPayload, payloadBand, payloadBands, trajectory, shotVector, randomStream, LaunchGesture };
+    clamp, muzzle, previewBounces, previewCount, trajectory, shotVector, randomStream, LaunchGesture };
 })();
 
 </script>
@@ -3069,43 +3041,6 @@ globalThis.siegeFortMaps = {
 
   function glow(ctx, posX, posY, radius, color = 'cyan') {
     ctx.drawImage(lights[color], posX - radius, posY - radius, radius * 2, radius * 2);
-  }
-
-  // Cache a small transparent gem for each load. Large volleys reuse the
-  // same six images in both views of the chamber and along the flight path.
-  const cores = new Map();
-  function coreImage(band) {
-    if (cores.has(band)) return cores.get(band);
-    const image = surface(120);
-    const ctx = image.getContext('2d');
-    const { edge, color } = band;
-    ctx.translate(60, 60);
-    const aura = ctx.createRadialGradient(0, 0, 14, 0, 0, 60);
-    aura.addColorStop(0, color + 'aa');
-    aura.addColorStop(.36, edge + '47');
-    aura.addColorStop(1, edge + '00');
-    circle(ctx, 0, 0, 60, aura);
-    if (band.min >= 256) {
-      polygon(ctx, [-55,0, -7,-7, 0,-51, 7,-7, 55,0, 7,7, 0,51, -7,7], '#fff8bb90');
-      circle(ctx, 0, 0, 31, null, '#ffef89cb', 2.2);
-    }
-    const glass = ctx.createRadialGradient(-7, -9, 1, 0, 0, 25);
-    glass.addColorStop(0, '#ffffff');
-    glass.addColorStop(.27, color);
-    glass.addColorStop(.78, edge);
-    glass.addColorStop(1, color);
-    circle(ctx, 0, 0, 24, glass, '#18204c9c', 3);
-    circle(ctx, 0, 0, 21, null, color, 2.4);
-    circle(ctx, -6, -8, 6.5, '#fff');
-    circle(ctx, 8, 8, 3, '#ffffffba');
-    if (band.min >= 256) circle(ctx, 0, 0, 14, '#fffde0');
-    cores.set(band, image);
-    return image;
-  }
-
-  function drawCore(ctx, x, y, band, radius = band.radius) {
-    const s = radius * 2.5;
-    ctx.drawImage(coreImage(band), x - s, y - s, 2 * s, 2 * s);
   }
 
   function shellOutline(ctx, shape, radius, fill, stroke, width) {
@@ -3558,8 +3493,7 @@ globalThis.siegeFortMaps = {
         const stride = Math.ceil((game.orbs.length + 1) / 12);
         for (let i = stride - 1; i < game.orbs.length; i += stride) {
           const orb = game.orbs[i];
-          const band = Siege.payloadBand(Siege.packetPayload(game.loaded, i + 1));
-          circle(ctx, orb.x, orb.y, 6 + band.radius, band.color);
+          circle(ctx, orb.x, orb.y, 10, '#a7ffff');
         }
       } else if (game.phase === 'firing' && !effects.reduced) {
         const links = game.allOpen && game.ammo ? conduits(game.gate, shape) : null;
@@ -3760,10 +3694,7 @@ globalThis.siegeFortMaps = {
       if (game.phase === 'charging') {
         ctx.save();
         ctx.globalAlpha = 1 - .42 * clamp(game.orbs.length / 160, 0, 1);
-        for (let i = 0; i < game.orbs.length; i++) {
-          const orb = game.orbs[i];
-          this.orb(ctx, orb.x, orb.y, Siege.packetPayload(game.loaded, i + 1));
-        }
+        for (const orb of game.orbs) this.orb(ctx, orb.x, orb.y);
         ctx.restore();
         this.trail(ctx, effects.trail);
       }
@@ -3831,12 +3762,7 @@ globalThis.siegeFortMaps = {
       ctx.restore();
     }
 
-    orb(ctx, posX, posY, payload) {
-      if (payload > 1) {
-        const band = Siege.payloadBand(payload);
-        drawCore(ctx, posX, posY, band, 1.4 + band.radius * .49);
-        return;
-      }
+    orb(ctx, posX, posY) {
       glow(ctx, posX, posY, 13);
       circle(ctx, posX, posY, 3.6, '#ecffff', '#79fdff', 1.2);
     }
@@ -3867,12 +3793,9 @@ globalThis.siegeFortMaps = {
           posX += (gate.x - orb.x) * travel * travel;
           posY += (gate.y - orb.y) * travel * travel;
         }
-        const payload = Siege.packetPayload(game.loaded, index);
-        if (miniature) {
-          const band = Siege.payloadBand(payload);
-          circle(ctx, posX, posY, index ? 6 + band.radius : 24, index ? band.color : '#fff09a');
-        } else if (index === 0) leadBall(ctx, posX, posY, 0, false);
-        else this.orb(ctx, posX, posY, payload);
+        if (miniature) circle(ctx, posX, posY, index ? 10 : 24, index ? '#a7ffff' : '#fff09a');
+        else if (index === 0) leadBall(ctx, posX, posY, 0, false);
+        else this.orb(ctx, posX, posY);
       }
     }
 
@@ -3893,7 +3816,7 @@ globalThis.siegeFortMaps = {
     }
   }
 
-  Object.assign(Siege, { ChamberArt, surface, polygon, circle, glow, drawCore, gradient, tau });
+  Object.assign(Siege, { ChamberArt, surface, polygon, circle, glow, gradient, tau });
 })();
 
 </script>
@@ -4110,7 +4033,7 @@ globalThis.siegeFortMaps = {
         const blocked = data.kind === 'shield';
         this.burst(data.x, data.y, blocked ? 'magenta' : data.kind === 'ground' ? 'stone' : game.frozen ? 'cyan' :
           game.ammoType === 'fire' ? 'red' : 'gold', 7, 208);
-        const band = Siege.payloadBand(data.payload);
+        const band = payloadBand(data.payload);
         const tint = blocked ? '#fbc3ff' : data.payload > 1 ? band.color : Siege.ammoTypes[game.ammoType].color;
         this.ring(data.x, data.y, tint, 20 + Math.random() * 30 + (band.radius - 4.4) * 3, .23, false);
         if (data.kind === 'ward' || data.kind === 'castle') {
@@ -4998,6 +4921,57 @@ globalThis.siegeFortMaps = {
     }
   }
 
+  const payloadBands = [
+    { min: 1,   color: '#82f8ff', edge: '#208fea', radius: 4.4 },
+    { min: 2,   color: '#52ffbc', edge: '#009562', radius: 5.7 },
+    { min: 4,   color: '#dba0ff', edge: '#8331ec', radius: 7 },
+    { min: 16,  color: '#ff808b', edge: '#e31a4b', radius: 8.4 },
+    { min: 64,  color: '#ffc348', edge: '#ed640c', radius: 10.2 },
+    { min: 256, color: '#fff7af', edge: '#ffae17', radius: 12.5 }
+  ];
+  function payloadBand(payload) {
+    for (let i = payloadBands.length - 1; i > 0; i--) {
+      if (payload >= payloadBands[i].min) return payloadBands[i];
+    }
+    return payloadBands[0];
+  }
+
+  // These gems first appear on live rounds leaving the muzzle.
+  const cores = new Map();
+  function coreImage(band) {
+    if (cores.has(band)) return cores.get(band);
+    const image = surface(120);
+    const ctx = image.getContext('2d');
+    const { edge, color } = band;
+    ctx.translate(60, 60);
+    const aura = ctx.createRadialGradient(0, 0, 14, 0, 0, 60);
+    aura.addColorStop(0, color + 'aa');
+    aura.addColorStop(.36, edge + '47');
+    aura.addColorStop(1, edge + '00');
+    circle(ctx, 0, 0, 60, aura);
+    if (band.min >= 256) {
+      polygon(ctx, [-55,0, -7,-7, 0,-51, 7,-7, 55,0, 7,7, 0,51, -7,7], '#fff8bb90');
+      circle(ctx, 0, 0, 31, null, '#ffef89cb', 2.2);
+    }
+    const glass = ctx.createRadialGradient(-7, -9, 1, 0, 0, 25);
+    glass.addColorStop(0, '#ffffff');
+    glass.addColorStop(.27, color);
+    glass.addColorStop(.78, edge);
+    glass.addColorStop(1, color);
+    circle(ctx, 0, 0, 24, glass, '#18204c9c', 3);
+    circle(ctx, 0, 0, 21, null, color, 2.4);
+    circle(ctx, -6, -8, 6.5, '#fff');
+    circle(ctx, 8, 8, 3, '#ffffffba');
+    if (band.min >= 256) circle(ctx, 0, 0, 14, '#fffde0');
+    cores.set(band, image);
+    return image;
+  }
+
+  function drawCore(ctx, x, y, band) {
+    const s = band.radius * 2.5;
+    ctx.drawImage(coreImage(band), x - s, y - s, 2 * s, 2 * s);
+  }
+
   // The tracer carries the ammo identity; the core carries the packet size.
   // Paint one texture per ammo type so no gradients are built during a burst.
   const traces = new Map();
@@ -5057,13 +5031,13 @@ globalThis.siegeFortMaps = {
     ctx.restore();
     if (lead) glow(ctx, x, y, radius * 2.4 + 14, 'gold');
     if (charged || lead) circle(ctx, x, y, radius + (lead ? 3.1 : 1.5), null, '#fff09c', lead ? 2.4 : 1.8);
-    Siege.drawCore(ctx, x, y, band);
+    drawCore(ctx, x, y, band);
   }
 
   function drawProjectiles(ctx, game) {
     for (const shell of game.projectiles) {
       const { x, y, angle, speed, start, age, payload } = shell;
-      const band = Siege.payloadBand(payload);
+      const band = payloadBand(payload);
       const tail = trajectory(angle, speed, start, Math.max(0, age - .064 - band.radius * .002));
       const dx = x - tail.x, dy = y - tail.y;
       drawShell(ctx, game.ammoType, band, x, y, Math.atan2(dy, dx), Math.hypot(dx, dy), game.charged, shell.lead);
@@ -5071,14 +5045,6 @@ globalThis.siegeFortMaps = {
   }
 
   class Renderer {
-    static ammoSample(type, payload) {
-      const image = surface(192, 104);
-      const ctx = image.getContext('2d');
-      ctx.scale(2, 2);
-      drawShell(ctx, type, Siege.payloadBand(payload), 70, 18, -.32, 72, false, false);
-      return image;
-    }
-
     constructor(canvas, images) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d', { alpha: false });
@@ -7296,6 +7262,7 @@ globalThis.siegeFortMaps = {
   }
 
   const ammoKeys = Object.keys(Siege.ammoTypes);
+  const ammoIcons = { standard: 'shell', pierce: 'pierce', fire: 'flame', frost: 'frost', swift: 'bolt' };
   function selectAmmo(type) {
     if (!game.selectAmmo(type)) return;
     if (modal === 'ammo') dismiss();
@@ -7332,9 +7299,7 @@ globalThis.siegeFortMaps = {
     ui.title.textContent = '选择弹种';
     ui.content.innerHTML = '<div class="defense-info">' + name + ' <b>' + health + '</b>　' +
       (defense.counter ? Siege.ammoTypes[defense.counter].name + '伤害 ×2' : castle ? '瞄准城墙或屋顶' : '所有弹种都能破盾') +
-      '</div>' + (castle ? '' : floorRoute()) + '<div class="ammo-grid"></div>' +
-      '<div class="switch-note">点色阶预览外观 · 数字为每颗载弹量</div>' +
-      '<div class="payload-scale" role="group" aria-label="仅预览外观"></div>';
+      '</div>' + (castle ? '' : floorRoute()) + '<div class="ammo-grid"></div><div class="switch-note">起球前免费换弹 · 不改变炮口角度和抛物线</div>';
     const grid = find('.ammo-grid');
     for (const [index, type] of ammoKeys.entries()) {
       const spec = Siege.ammoTypes[type];
@@ -7345,29 +7310,12 @@ globalThis.siegeFortMaps = {
       button.style.setProperty('--ammo-trail', spec.trail);
       button.setAttribute('aria-pressed', active);
       button.classList.toggle('recommended', !!counter);
-      button.innerHTML = '<span><strong>' + spec.name +
+      button.innerHTML = '<i>' + icon(ammoIcons[type]) + '</i><span><strong>' + spec.name +
         (counter ? '<em>克制 ×2</em>' : '') + '</strong><small>' + (castle ? castleAmmo[type] : spec.detail) + '</small></span>' +
         '<b>' + (active ? '已装填' : '换弹') + '</b>';
-      button.prepend(Renderer.ammoSample(type, 1));
       button.title = spec.name + ' (' + (index + 1) + ')';
       button.onclick = () => selectAmmo(type);
       grid.append(button);
-    }
-    // This is a visual key only. It never changes the loadout or fires a shot.
-    const scale = find('.payload-scale');
-    for (const band of Siege.payloadBands) {
-      const chip = document.createElement('button');
-      chip.setAttribute('aria-label', '预览' + band.name + '弹芯，每颗 ' + band.min + ' 发');
-      chip.setAttribute('aria-pressed', band.min === 1);
-      chip.style.setProperty('--orb', band.color);
-      chip.style.setProperty('--rim', band.edge);
-      chip.style.setProperty('--diameter', band.radius * 2 + 4 + 'px');
-      chip.textContent = band.min;
-      chip.onclick = () => {
-        for (const item of scale.children) item.setAttribute('aria-pressed', item === chip);
-        grid.querySelectorAll('canvas').forEach((image, i) => image.replaceWith(Renderer.ammoSample(ammoKeys[i], band.min)));
-      };
-      scale.append(chip);
     }
     choice('返回战场', true, dismiss);
   }
@@ -7403,7 +7351,6 @@ globalThis.siegeFortMaps = {
         lesson('shell', '起手 3 炮 · 无尽塔破层补炮', '无尽塔每破一层补 1 炮，最多存 3 炮。炮次耗尽可免费重试，也可消耗 1 枚备用炮弹续打，每局限一次。') +
         lesson('cog', '补给站与维修', '点炮次旁的补给箱，每天领 1 枚备用炮弹，或用 ' + rules.price + ' 齿轮制作。' + (castle ? '城防减半和攻破城堡各得' : '击破底层和整塔各得') + ' 1 齿轮。工坊用 1 齿轮修复 ' + Siege.damageStep + ' 耐久。') +
         lesson('bounce', '收集反射板', '首次通关送 +8 板。之后每次通关有 ' + Math.round(rules.boardRate * 100) + '% 概率掉板，第 ' + rules.boardGuarantee + ' 次保底。在工坊换板、拼仓，升级可看更长的预演。') +
-        lesson('bolt', '弹芯越大，每颗代表的发数越多', '弹芯颜色随载弹量变化，尾迹区分弹种。起球前点左下角光弹可免费换弹，也能预览六档外观。') +
         lesson('seal', '六合归一', '封住出口，热量到 ' + rotary.linkHeat + '% 时全仓接通，本炮无法激活星晶。初始 1 个，全程不用它通关有 ' + Math.round(rules.sealRate * 100) + '% 概率再得 1 个，第 ' + rules.sealGuarantee + ' 次保底。')]
     ];
     ui.title.textContent = '玩法说明';
