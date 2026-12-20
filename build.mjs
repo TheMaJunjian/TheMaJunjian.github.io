@@ -112,10 +112,23 @@ const html=makePage([{m,images}],{mode:'personal',home:source.author.site,share:
 for(const path of images.keys())await writeFile(resolve(dist,path),await readFile(resolve(root,path)))
 await writeFile(resolve(dist,'portfolio.json'),JSON.stringify(parse(await read('portfolio.json')),null,2)+'\n')
 await writeFile(resolve(dist,'index.html'),html)
-// Only the standalone game is published. Keep it out of the portfolio's initial download.
+// Keep the game and its optional artwork out of the portfolio's initial download.
 if(m.projects.some(p=>p.id==='chamber-siege' && new URL(p.url).pathname==='/play/chamber-siege/')){
   const game='play/chamber-siege/index.html'
-  await mkdir(dirname(resolve(dist,game)),{recursive:true})
+  const art=dirname(game)+'/art/'
+  const detail=(await read(game)).match(/\bdata-hd-art="([a-z ]+)"/)?.[1]
+  if(!detail)throw Error('游戏入口缺少高清图片清单')
+  await mkdir(resolve(dist,art),{recursive:true})
   await copyFile(resolve(root,game),resolve(dist,game))
+  // Copy only the named, original WebPs. Project metadata stays out of dist.
+  const base=await realpath(root)+sep
+  for(const name of new Set(detail.split(' '))){
+    const path=art+name+'.webp'
+    const actual=await realpath(resolve(root,path))
+    if(!actual.startsWith(base))throw Error('游戏图片不在作品集目录')
+    const bytes=await readFile(actual)
+    if(bytes.length>binLimit || bytes.toString('ascii',0,4)!=='RIFF' || bytes.toString('ascii',8,12)!=='WEBP')throw Error('无效的游戏图片 '+path)
+    await writeFile(resolve(dist,path),bytes)
+  }
 }
 console.log('Published files ready in dist/ · '+m.projects.length+' projects')

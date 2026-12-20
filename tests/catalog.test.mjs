@@ -83,6 +83,18 @@ test('弹仓战争的卡片、详情和两个挑战入口都指向可独立运�
  assert.doesNotMatch(home,/<canvas id="field"/)
  assert.match(html,/<canvas id="field"/)
  assert.match(html,/id="matter-license"/)
+ assert.ok(Buffer.byteLength(html)<=1024*1024,'游戏入口应在 1 MiB 内')
+ const boot=html.indexOf('id="loading"')
+ assert.ok(boot>0 && boot<8192 && boot<html.indexOf('data:image/webp;base64,'))
+ assert.match(html,/重新加载/)
+ assert.doesNotMatch(home,/play\/chamber-siege\/art\//)
+ const detail=html.match(/\bdata-hd-art="([a-z ]+)"/)[1].split(' ')
+ assert.equal(new Set(detail).size,detail.length)
+ for(const key of ['valley','cliff','bastion','keep','sunhall','wyrmhall'])assert.ok(detail.includes(key))
+ for(const name of detail){
+  const path='play/chamber-siege/art/'+name+'.webp'
+  assert.deepEqual(await readFile(join(root,'dist',path)),await readFile(join(root,path)))
+ }
  assert.doesNotMatch(html,/<(?:img|script)[^>]+ src="(?!data:)/)
 })
 
