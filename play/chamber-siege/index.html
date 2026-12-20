@@ -1723,13 +1723,7 @@ globalThis.siegeFortMaps = {
   }
   const damageStep = 20;
   const heatPenalty = 4;
-  // All times run from the catch on the same fixed-step clock. The last
-  // 50 ms are spent fully seated before the first round is released.
-  const cannon = {
-    length: 157, gravity: 1360, retract: .34, returnAt: .40, home: .61,
-    get windup() { return this.home + .05; },
-    feed: .31, transit: .09
-  };
+  const cannon = { length: 157, gravity: 1360, windup: .31, transit: .09 };
   const crystal = { radius: 29, power: 2 };
   const rotary = { halfWidth: 14, speed: 880, angleSpread: 3.7, speedSpread: .145, highSpread: .03,
     focus: 3, rim: 133, linkHeat: 90, safeHeat: 99.999 };
@@ -2807,8 +2801,7 @@ globalThis.siegeFortMaps = {
         }
       } else if (this.phase === 'firing') {
         for (let index = Math.max(1, this.fired); index < this.queue.length; index++) {
-          const untilShot = cannon.windup + index * this.interval - this.elapsed;
-          if (untilShot > cannon.feed - cannon.transit) advance(this.queue[index], delta * .74, this.shape);
+          if (this.elapsed < cannon.transit + index * this.interval) advance(this.queue[index], delta * .74, this.shape);
         }
         while (this.fired < this.queue.length && this.elapsed >= cannon.windup + this.fired * this.interval) this.spawn();
         for (let i = this.projectiles.length - 1; i >= 0; i--) {
@@ -3255,6 +3248,57 @@ globalThis.siegeFortMaps = {
     return { image, scale };
   }
 
+  function muzzleLight(ctx, game, pulse, reduced) {
+    const spec = Siege.ammoTypes[game.ammoType];
+    ctx.save();
+    ctx.translate(cannon.length - 3, 0);
+    if (pulse.charge !== undefined) {
+      // Follow the illuminated strip to the lip during the last part of loading.
+      const t = pulse.charge;
+      ctx.globalAlpha = t * t * .9;
+      if (!reduced) {
+        const x = -155 * (1 - t);
+        glow(ctx, x, 0, 31, spec.tint);
+        polygon(ctx, [x-36,0,x,-3,x+9,0,x,3], '#ffffff');
+      }
+      glow(ctx, 0, 0, 24 + t * 32, spec.tint);
+      ctx.restore();
+      return;
+    }
+    const { power, burst, age } = pulse;
+    if (power > 0) {
+      ctx.globalAlpha = Math.min(1, power * 1.3);
+      glow(ctx, 9, 0, 39 + 36 * power, spec.tint);
+      const length = 23 + 48 * power + 16 * burst;
+      const width = 8 + 11 * power;
+      const paint = gradient(ctx.createLinearGradient(0, 0, length, 0),
+        '#ffffff', spec.color, spec.trail + '00');
+      ctx.beginPath();
+      ctx.moveTo(-2, -width);
+      ctx.quadraticCurveTo(length * .3, -.64 * width, length, 0);
+      ctx.quadraticCurveTo(length * .3, .64 * width, -2, width);
+      ctx.quadraticCurveTo(-11, 0, -2, -width);
+      ctx.fillStyle = paint;
+      ctx.fill();
+      ctx.globalAlpha = Math.min(1, power * 1.9);
+      polygon(ctx, [-3,-7,length * .62,0,-3,7], '#fffde5');
+    }
+    if (!reduced && burst > 0) {
+      // A perspective shock front expands once, leaving the next rounds clear.
+      const t = Math.sqrt(age / .19);
+      ctx.globalAlpha = burst * .9;
+      ctx.beginPath();
+      ctx.ellipse(5 + 65 * t, 0, 5 + t * 13, 14 + t * 37, 0, 0, tau);
+      ctx.strokeStyle = spec.color;
+      ctx.lineWidth = 2 + burst * 3;
+      ctx.stroke();
+      ctx.strokeStyle = '#ffffef';
+      ctx.lineWidth = burst * 2;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   class ChamberArt {
     constructor(barrel) {
       this.barrels = barrelTextures(barrel);
@@ -3342,10 +3386,6 @@ globalThis.siegeFortMaps = {
       // Leave the rear fitting tucked under the mount even on asymmetric frames.
       const scale = Math.max((mounted ? 1.55 : 1) * cornerScale(game.shape, game.angle),
         span / (cannon.length + shaftExtra + 24));
-      // Slide the rigid shaft under its fixed socket. Short sides near a
-      // corner have less room for travel, so keep the muzzle outside the gate.
-      const exposed = mounted ? reach - 68 : span;
-      const travel = effects.recoil * Math.min(46 * scale, exposed * .265);
       if (!mounted) {
         // A retracted barrel slides behind the chamber, never through its glass.
         ctx.translate(chamber.x, chamber.y);
@@ -3361,26 +3401,16 @@ globalThis.siegeFortMaps = {
         ctx.rect(-reach, -160, reach + 180, 320);
         ctx.clip();
       }
-      ctx.translate(-travel, 0);
       ctx.scale(scale, scale);
-      const { flash } = effects;
-      const spec = Siege.ammoTypes[game.ammoType];
-      ctx.translate(-cannon.length, 0);
+      const pulse = effects.muzzlePulse(game);
+      ctx.translate(-cannon.length - (pulse?.kick || 0) * 16, 0);
       const { a, b } = ctx.getTransform();
       const pixels = barrelWidth * Math.hypot(a, b);
       const sprite = this.barrels.find(image => image.width >= pixels) || this.barrels.at(-1);
       ctx.drawImage(sprite, -33 - shaftExtra, -48, barrelWidth, 93);
-      ctx.globalAlpha = .28 + (game.canAim ? Math.sin(time * 4) * .12 : 0) + flash * .52;
-      glow(ctx, 154, 0, 48 + flash * 18, spec.tint);
-      if (flash && !effects.reduced) {
-        // The first round lights the lip only once the barrel is home.
-        ctx.translate(150, 0);
-        ctx.scale(.42 + flash * .68, .66 + flash * .34);
-        ctx.globalAlpha = flash;
-        polygon(ctx, [0,-15,40,-22,26,-8,79,0,22,11,39,22,0,13], spec.color);
-        glow(ctx, 25, 0, 67, 'white');
-        polygon(ctx, [0,-9,25,-12,16,-4,57,0,15,5,24,12,0,9], '#fffde5');
-      }
+      ctx.globalAlpha = .28 + Math.sin(time * 4) * .12;
+      glow(ctx, 154, 0, 48, Siege.ammoTypes[game.ammoType].tint);
+      if (pulse) muzzleLight(ctx, game, pulse, effects.reduced);
       ctx.restore();
       if (mounted) this.drawMount(ctx, game, effects);
       return scale;
@@ -3611,7 +3641,7 @@ globalThis.siegeFortMaps = {
       for (let index = Math.ceil(game.fired / stride) * stride; index < game.queue.length; index += stride) {
         const orb = game.queue[index];
         const prep = cannon.windup + index * game.interval - game.elapsed;
-        const travel = 1 - clamp((prep - cannon.transit) / (cannon.feed - cannon.transit), 0, 1);
+        const travel = 1 - clamp((prep - cannon.transit) / (cannon.windup - cannon.transit), 0, 1);
         if (prep < cannon.transit) continue;
         let posX = orb.x;
         let posY = orb.y;
@@ -3700,8 +3730,7 @@ globalThis.siegeFortMaps = {
   class Effects {
     constructor(reduced) {
       this.reduced = reduced;
-      this.firedAt = -Infinity;
-      this.recoil = 0;
+      this.lastSpray = 0;
       this.shake = 0;
       this.damageFlash = 0;
       this.flashes = Array(8).fill(0);
@@ -3713,27 +3742,22 @@ globalThis.siegeFortMaps = {
       this.clock = 0;
     }
 
-    // The first shot alone starts the light, sparks and blast.
-    get flash() {
-      const age = this.clock - this.firedAt;
-      if (this.reduced) return .25 * Math.max(0, 1 - age / .26);
-      if (age >= .34) return 0;
-      if (age < .10) return 1 - .7 * (1 - age / .10) ** 2;
-      const t = (age - .10) / .24;
-      return (1 - t) ** 2 * (1 + 2 * t);
-    }
-
-    // Use the same clock as the shot queue, even after a pause or a slow
-    // frame. The entire backward and forward stroke happens before firing.
-    barrelStroke(game) {
-      if (this.reduced || game.phase !== 'firing' || game.fired || game.elapsed >= cannon.home) return 0;
-      if (game.elapsed < cannon.retract) {
-        const t = game.elapsed / cannon.retract;
-        return t + t * t * (1 - t);
-      }
-      if (game.elapsed <= cannon.returnAt) return 1;
-      const t = (game.elapsed - cannon.returnAt) / (cannon.home - cannon.returnAt);
-      return (1 - t) ** 2 * (1 + 2 * t);
+    // Follow the volley clock, not the number of shot events in this video frame.
+    // The first discharge kicks the barrel back. The rest feed a softer pulse.
+    muzzlePulse(game) {
+      const { reduced } = this;
+      if (game.phase !== 'firing') return null;
+      const age = (game.elapsed - cannon.windup) * game.pace;
+      if (!game.fired) return { charge: clamp(game.elapsed / cannon.windup, 0, 1), kick: 0 };
+      const sinceShot = age - (game.fired - 1) * game.interval * game.pace;
+      if (sinceShot > .24) return null;
+      const burst = clamp(1 - age / .19, 0, 1);
+      const stream = clamp(1 - sinceShot / .13, 0, 1);
+      const beat = .5 + .5 * Math.cos(age * (Math.PI * 2) / .138);
+      const recoil = Math.min(1, age / .032) * clamp((.24 - age) / .208, 0, 1) ** 2;
+      const kick = reduced ? 0 : recoil + (1 - burst) * stream * (.13 + .22 * beat);
+      const power = reduced ? stream * .26 : Math.max(burst, stream * (.42 + .19 * beat));
+      return { age, burst, power, kick };
     }
 
     ring(posX, posY, color, radius, duration = .4, local = true) {
@@ -3842,12 +3866,13 @@ globalThis.siegeFortMaps = {
         }
       } else if (name === 'burn' || name === 'pierce') {
         this.burst(data.x, data.y, name === 'burn' ? 'red' : 'gold', 5, 102);
-      } else if (name === 'shot' && data.first) {
-        this.firedAt = this.clock;
-        if (this.reduced) return;
-        this.shake = 1.6;
+      } else if (name === 'shot') {
+        if (data.first) this.shake = 3.4;
+        if (this.reduced || (!data.first && game.elapsed - this.lastSpray < .115)) return;
+        this.lastSpray = game.elapsed;
         const spec = Siege.ammoTypes[game.ammoType];
-        for (let i = 0; i < 9 && this.particles.length < 560; i++) {
+        // A brief fan along the shot axis, bounded even for the largest volleys.
+        for (let i = 0; i < (data.first ? 12 : 3) && this.particles.length < 560; i++) {
           const angle = -game.angle * Siege.DEG + (i % 2 ? 1 : -1) * (.13 + Math.random() * .52);
           const speed = 180 + Math.random() * 265;
           this.particles.push({ x: data.x, y: data.y, local: false, type: spec.tint, color: spec.color,
@@ -3878,7 +3903,6 @@ globalThis.siegeFortMaps = {
 
     step(delta, game) {
       this.clock += delta;
-      this.recoil = this.barrelStroke(game);
       this.shake = Math.max(0, this.shake - 19 * delta);
       this.damageFlash = Math.max(0, this.damageFlash - 5 * delta);
       for (let index = 0; index < this.flashes.length; index++) this.flashes[index] = Math.max(0, this.flashes[index] - delta * 4.8);
