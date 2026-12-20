@@ -285,8 +285,9 @@ footer {
 #choices { margin-top: 29px; }
 #choices button { font-size: 23px; padding: 14px 22px; min-width: 190px; border-radius: 18px; border-width: 3px; }
 .secondary { background: var(--steel); color: #fff5cb; text-shadow: var(--type-shadow); border-color: #9db4cf; box-shadow: 0 5px 0 #071526, var(--edge); }
-.switches { padding: 5px 0; }
-.switches button { display: flex; align-items: center; gap: 8px; padding: 10px 17px; font-size: 20px; color: #bceaff; }
+.switches { padding: 5px 0; gap: 12px; }
+.switches button { display: flex; align-items: center; gap: 6px; padding: 12px 9px; font-size: 20px; color: #bceaff; white-space: nowrap; }
+.switches button:disabled { opacity: .46; }
 .collection, .prize { display: flex; align-items: center; justify-content: center; gap: 9px; }
 .collection { font-size: 19px; margin-bottom: 19px; }
 .collection > i { width: 1px; height: 23px; background: #7d9abc77; margin-inline: 10px; }
@@ -881,6 +882,10 @@ footer {
         <path d="M3 11H9L17 4V28L9 21H3Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
         <path d="M22 12L30 20M30 12L22 20" class="line"/>
       </symbol>
+      <symbol id="i-music" viewBox="0 0 32 32">
+        <path d="M11 23V8L26 4V20M11 13L26 9" class="line"/>
+        <ellipse cx="7" cy="24" rx="5.5" ry="4.5"/><ellipse cx="22" cy="21" rx="5.5" ry="4.5"/>
+      </symbol>
       <symbol id="i-pause" viewBox="0 0 32 32">
         <rect x="6" y="4" width="7" height="24" rx="2"/><rect x="19" y="4" width="7" height="24" rx="2"/>
       </symbol>
@@ -967,7 +972,7 @@ footer {
         <div class="tools">
           <button id="bench" class="panel" title="弹仓工坊 (W)"><svg aria-hidden="true"><use href="#i-cog"/></svg><span>工坊<small id="condition">耐久 100</small></span></button>
           <button id="help" class="disc" title="玩法说明 (H)" aria-label="玩法说明"><svg><use href="#i-help"/></svg></button>
-          <button id="sound" class="disc" title="关闭音效 (M)" aria-label="关闭音效"><svg><use href="#i-sound"/></svg></button>
+          <button id="sound" class="disc" title="关闭声音 (M)" aria-label="关闭声音"><svg><use href="#i-sound"/></svg></button>
           <button id="pause" class="disc" title="暂停 (Esc)" aria-label="暂停"><svg><use href="#i-pause"/></svg></button>
         </div>
       </header>
@@ -1718,7 +1723,7 @@ globalThis.siegeFortMaps = {
   }
   const damageStep = 20;
   const heatPenalty = 4;
-  const cannon = { length: 157, gravity: 1360 };
+  const cannon = { length: 157, gravity: 1360, windup: .31, transit: .09 };
   const crystal = { radius: 29, power: 2 };
   const rotary = { halfWidth: 14, speed: 880, angleSpread: 3.7, speedSpread: .145, highSpread: .03,
     focus: 3, rim: 133, linkHeat: 90, safeHeat: 99.999 };
@@ -2268,11 +2273,11 @@ globalThis.siegeFortMaps = {
   }
 
   const ammoTypes = {
-    standard: { name: '普通弹', color: '#72f6ff', trail: '#1584ea', detail: '散布小，穿越狭窄的屏障缺口时更容易集中命中。' },
-    pierce: { name: '穿甲弹', color: '#ffeb96', trail: '#f19b36', detail: '克制铁甲盾。击碎一层后，穿透冲击会对下一层再造成 6 点伤害。' },
-    fire: { name: '燃烧弹', color: '#ffb051', trail: '#ff4c22', detail: '克制藤木盾。每命中 8 颗光弹会留下余火，追加两次灼烧。' },
-    frost: { name: '冰封弹', color: '#b8efff', trail: '#4d92ff', detail: '克制熔岩盾。每命中 4 颗光弹触发一次碎冰，追加 1 颗的伤害。' },
-    swift: { name: '极速弹', color: '#ebaaff', trail: '#9643ff', detail: '克制风暴盾。飞行与连射速度翻倍，弹道不变。' }
+    standard: { name: '普通弹', tint: 'cyan', color: '#72f6ff', trail: '#1584ea', detail: '散布小，穿越狭窄的屏障缺口时更容易集中命中。' },
+    pierce: { name: '穿甲弹', tint: 'gold', color: '#ffeb96', trail: '#f19b36', detail: '克制铁甲盾。击碎一层后，穿透冲击会对下一层再造成 6 点伤害。' },
+    fire: { name: '燃烧弹', tint: 'red', color: '#ffb051', trail: '#ff4c22', detail: '克制藤木盾。每命中 8 颗光弹会留下余火，追加两次灼烧。' },
+    frost: { name: '冰封弹', tint: 'ice', color: '#b8efff', trail: '#4d92ff', detail: '克制熔岩盾。每命中 4 颗光弹触发一次碎冰，追加 1 颗的伤害。' },
+    swift: { name: '极速弹', tint: 'magenta', color: '#ebaaff', trail: '#9643ff', detail: '克制风暴盾。飞行与连射速度翻倍，弹道不变。' }
   };
   const armorNames = { pierce: '铁甲盾', fire: '藤木盾', frost: '熔岩盾', swift: '风暴盾' };
   const defenses = [
@@ -2796,9 +2801,9 @@ globalThis.siegeFortMaps = {
         }
       } else if (this.phase === 'firing') {
         for (let index = Math.max(1, this.fired); index < this.queue.length; index++) {
-          if (this.elapsed < .09 + index * this.interval) advance(this.queue[index], delta * .74, this.shape);
+          if (this.elapsed < cannon.transit + index * this.interval) advance(this.queue[index], delta * .74, this.shape);
         }
-        while (this.fired < this.queue.length && this.elapsed >= 0.31 + this.fired * this.interval) this.spawn();
+        while (this.fired < this.queue.length && this.elapsed >= cannon.windup + this.fired * this.interval) this.spawn();
         for (let i = this.projectiles.length - 1; i >= 0; i--) {
           if (this.fly(this.projectiles[i], delta)) this.projectiles.splice(i, 1);
         }
@@ -2898,7 +2903,8 @@ globalThis.siegeFortMaps = {
 
   const lights = {
     cyan: lightTexture('#13eaff'), gold: lightTexture('#ffae21'), red: lightTexture('#ff4221'),
-    white: lightTexture('#fffdda'), magenta: lightTexture('#da73ff'), smoke: lightTexture('#534158', '#312d40')
+    white: lightTexture('#fffdda'), magenta: lightTexture('#da73ff'), ice: lightTexture('#78bfff'),
+    smoke: lightTexture('#534158', '#312d40')
   };
 
   function glow(ctx, posX, posY, radius, color = 'cyan') {
@@ -3219,10 +3225,102 @@ globalThis.siegeFortMaps = {
     return 1 - shrink;
   }
 
+  // Keep the original 64-unit round mount. Its inset uses the actual vertices
+  // (including hand-built shapes), scaled uniformly about the launch point.
+  function mountTexture(shape) {
+    const image = surface(288);
+    const ctx = image.getContext('2d');
+    const scale = 46 / Math.max(...shape.vertices.map(v => Math.hypot(v.x, v.y)));
+    const radius = chamber.radius * scale;
+    ctx.setTransform(2, 0, 0, 2, 144, 144);
+    ctx.lineJoin = 'round';
+    const brass = gradient(ctx.createLinearGradient(0, -62, 0, 62),
+      '#fff5b3', '#ffbf38', '#b96514', '#ffdc70');
+    const glass = gradient(ctx.createLinearGradient(0, -43, 0, 42), '#116388', '#0b335a', '#071d40');
+    circle(ctx, 0, 0, 64, '#213e63', '#483436', 8);
+    circle(ctx, 0, 0, 57, '#0c203d', brass, 8);
+    shellOutline(ctx, shape, radius, glass, '#061327', 10);
+    shellOutline(ctx, shape, radius, null, '#ffd15c', 6);
+    shellOutline(ctx, shape, radius * .90, null, '#4eeaff', 2);
+    for (const v of shape.vertices) {
+      circle(ctx, v.x * scale, v.y * scale, 4, '#beffff', '#95531b', 2);
+    }
+    return { image, scale };
+  }
+
+  // Follow the volley clock, not the number of shot events in this video frame.
+  // The first discharge kicks the barrel back. The rest feed a softer pulse.
+  function muzzlePulse(game, reduced) {
+    if (game.phase !== 'firing') return null;
+    const age = (game.elapsed - cannon.windup) * game.pace;
+    if (!game.fired) return { charge: clamp(game.elapsed / cannon.windup, 0, 1), kick: 0 };
+    const sinceShot = age - (game.fired - 1) * game.interval * game.pace;
+    if (sinceShot > .24) return null;
+    const burst = clamp(1 - age / .19, 0, 1);
+    const stream = clamp(1 - sinceShot / .13, 0, 1);
+    const beat = .5 + .5 * Math.cos(age * tau / .138);
+    const recoil = Math.min(1, age / .032) * clamp((.24 - age) / .208, 0, 1) ** 2;
+    const kick = reduced ? 0 : recoil + (1 - burst) * stream * (.13 + .22 * beat);
+    const power = reduced ? stream * .26 : Math.max(burst, stream * (.42 + .19 * beat));
+    return { age, burst, power, kick };
+  }
+
+  function muzzleLight(ctx, game, pulse, reduced) {
+    const spec = Siege.ammoTypes[game.ammoType];
+    ctx.save();
+    ctx.translate(cannon.length - 3, 0);
+    if (pulse.charge !== undefined) {
+      // Follow the illuminated strip to the lip during the last part of loading.
+      const t = pulse.charge;
+      ctx.globalAlpha = t * t * .9;
+      if (!reduced) {
+        const x = -155 * (1 - t);
+        glow(ctx, x, 0, 31, spec.tint);
+        polygon(ctx, [x-36,0,x,-3,x+9,0,x,3], '#ffffff');
+      }
+      glow(ctx, 0, 0, 24 + t * 32, spec.tint);
+      ctx.restore();
+      return;
+    }
+    const { power, burst, age } = pulse;
+    if (power > 0) {
+      ctx.globalAlpha = Math.min(1, power * 1.3);
+      glow(ctx, 9, 0, 39 + 36 * power, spec.tint);
+      const length = 23 + 48 * power + 16 * burst;
+      const width = 8 + 11 * power;
+      const paint = gradient(ctx.createLinearGradient(0, 0, length, 0),
+        '#ffffff', spec.color, spec.trail + '00');
+      ctx.beginPath();
+      ctx.moveTo(-2, -width);
+      ctx.quadraticCurveTo(length * .3, -.64 * width, length, 0);
+      ctx.quadraticCurveTo(length * .3, .64 * width, -2, width);
+      ctx.quadraticCurveTo(-11, 0, -2, -width);
+      ctx.fillStyle = paint;
+      ctx.fill();
+      ctx.globalAlpha = Math.min(1, power * 1.9);
+      polygon(ctx, [-3,-7,length * .62,0,-3,7], '#fffde5');
+    }
+    if (!reduced && burst > 0) {
+      // A perspective shock front expands once, leaving the next rounds clear.
+      const t = Math.sqrt(age / .19);
+      ctx.globalAlpha = burst * .9;
+      ctx.beginPath();
+      ctx.ellipse(5 + 65 * t, 0, 5 + t * 13, 14 + t * 37, 0, 0, tau);
+      ctx.strokeStyle = spec.color;
+      ctx.lineWidth = 2 + burst * 3;
+      ctx.stroke();
+      ctx.strokeStyle = '#ffffef';
+      ctx.lineWidth = burst * 2;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   class ChamberArt {
     constructor(barrel) {
       this.barrels = barrelTextures(barrel);
       this.textures = new WeakMap();
+      this.mounts = new WeakMap();
       this.plaques = new Map();
     }
 
@@ -3265,6 +3363,37 @@ globalThis.siegeFortMaps = {
       ctx.restore();
     }
 
+    drawMount(ctx, game, effects) {
+      const { shape, core } = game;
+      if (!this.mounts.has(shape)) this.mounts.set(shape, mountTexture(shape));
+      const { image, scale } = this.mounts.get(shape);
+      ctx.save();
+      ctx.translate(chamber.x, chamber.y);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(image, -72, -72, 144, 144);
+      shellOutline(ctx, shape, chamber.radius * scale);
+      ctx.clip();
+      ctx.scale(scale, scale);
+      if (game.phase === 'charging' && !effects.reduced) {
+        const stride = Math.ceil((game.orbs.length + 1) / 12);
+        for (let i = stride - 1; i < game.orbs.length; i += stride) {
+          const orb = game.orbs[i];
+          circle(ctx, orb.x, orb.y, 10, '#a7ffff');
+        }
+      } else if (game.phase === 'firing' && !effects.reduced) {
+        const links = game.allOpen && game.ammo ? conduits(game.gate, shape) : null;
+        this.drain(ctx, game, links, true);
+      }
+      if (game.canAim) {
+        const x = effects.reduced ? 0 : core.x;
+        const y = effects.reduced ? 0 : core.y;
+        glow(ctx, x, y, 71, 'gold');
+        circle(ctx, x, y, 26, '#ffbc25', '#fff3ab', 6);
+        circle(ctx, x - 4, y - 5, 12, '#fffde1');
+      }
+      ctx.restore();
+    }
+
     barrelAt(ctx, game, time, effects, mounted = false) {
       ctx.save();
       const end = muzzle(game.angle);
@@ -3290,26 +3419,17 @@ globalThis.siegeFortMaps = {
         ctx.clip();
       }
       ctx.scale(scale, scale);
-      const recoil = effects.recoil;
-      ctx.translate(-cannon.length - recoil * 13, 0);
+      const pulse = muzzlePulse(game, effects.reduced);
+      ctx.translate(-cannon.length - (pulse?.kick || 0) * 16, 0);
       const { a, b } = ctx.getTransform();
       const pixels = barrelWidth * Math.hypot(a, b);
       const sprite = this.barrels.find(image => image.width >= pixels) || this.barrels.at(-1);
       ctx.drawImage(sprite, -33 - shaftExtra, -48, barrelWidth, 93);
-      ctx.globalAlpha = .28 + Math.sin(time * 4) * .12 + recoil * .52;
-      glow(ctx, 154, 0, 48 + recoil * 18);
-      if (recoil) {
-        ctx.globalAlpha = recoil;
-        polygon(ctx, [150,-15,190,-22,176,-8,229,0,172,11,189,22,150,13], '#bfffff');
-        glow(ctx, 175, 0, 67, 'white');
-      }
+      ctx.globalAlpha = .28 + Math.sin(time * 4) * .12;
+      glow(ctx, 154, 0, 48, Siege.ammoTypes[game.ammoType].tint);
+      if (pulse) muzzleLight(ctx, game, pulse, effects.reduced);
       ctx.restore();
-      if (mounted) {
-        circle(ctx, chamber.x, chamber.y, 49, '#24426b', '#5d321d', 7);
-        circle(ctx, chamber.x, chamber.y, 43, '#112f59', '#ffce60', 8);
-        glow(ctx, chamber.x, chamber.y, 53, 'gold');
-        circle(ctx, chamber.x, chamber.y, 20, '#ffdd70', '#fff4a8', 4);
-      }
+      if (mounted) this.drawMount(ctx, game, effects);
       return scale;
     }
 
@@ -3533,13 +3653,14 @@ globalThis.siegeFortMaps = {
       circle(ctx, posX, posY, 3.6, '#ecffff', '#79fdff', 1.2);
     }
 
-    drain(ctx, game, links) {
+    drain(ctx, game, links, miniature = false) {
       const gate = game.gate;
-      for (let index = game.fired; index < game.queue.length; index++) {
+      const stride = miniature ? Math.ceil(game.queue.length / 12) : 1;
+      for (let index = Math.ceil(game.fired / stride) * stride; index < game.queue.length; index += stride) {
         const orb = game.queue[index];
-        const prep = .31 + index * game.interval - game.elapsed;
-        const travel = 1 - clamp((prep - .09) / .22, 0, 1);
-        if (prep < .09) continue;
+        const prep = cannon.windup + index * game.interval - game.elapsed;
+        const travel = 1 - clamp((prep - cannon.transit) / (cannon.windup - cannon.transit), 0, 1);
+        if (prep < cannon.transit) continue;
         let posX = orb.x;
         let posY = orb.y;
         if (links && travel > 0) {
@@ -3558,7 +3679,8 @@ globalThis.siegeFortMaps = {
           posX += (gate.x - orb.x) * travel * travel;
           posY += (gate.y - orb.y) * travel * travel;
         }
-        if (index === 0) leadBall(ctx, posX, posY, 0, false);
+        if (miniature) circle(ctx, posX, posY, index ? 10 : 24, index ? '#a7ffff' : '#fff09a');
+        else if (index === 0) leadBall(ctx, posX, posY, 0, false);
         else this.orb(ctx, posX, posY);
       }
     }
@@ -3587,7 +3709,7 @@ globalThis.siegeFortMaps = {
   <script>
 (() => {
   'use strict';
-  const { ChamberArt, chamber, crystal, keep, clamp, trajectory,
+  const { ChamberArt, chamber, cannon, crystal, keep, clamp, trajectory, STEP,
     randomStream, surface, gradient, circle, polygon, glow, tau } = Siege;
 
   function line(ctx, x1, y1, x2, y2, color, width) {
@@ -3626,7 +3748,7 @@ globalThis.siegeFortMaps = {
   class Effects {
     constructor(reduced) {
       this.reduced = reduced;
-      this.recoil = 0;
+      this.lastSpray = 0;
       this.shake = 0;
       this.damageFlash = 0;
       this.flashes = Array(8).fill(0);
@@ -3745,9 +3867,18 @@ globalThis.siegeFortMaps = {
       } else if (name === 'burn' || name === 'pierce') {
         this.burst(data.x, data.y, name === 'burn' ? 'red' : 'gold', 5, 102);
       } else if (name === 'shot') {
-        this.recoil = 1;
-        this.shake = data.first ? 4 : Math.max(1.2, this.shake);
-        if (data.first || Math.random() < .16) this.burst(data.x, data.y, 'cyan', 6, 97);
+        if (data.first) this.shake = 3.4;
+        if (this.reduced || (!data.first && game.elapsed - this.lastSpray < .115)) return;
+        this.lastSpray = game.elapsed;
+        const spec = Siege.ammoTypes[game.ammoType];
+        // A brief fan along the shot axis, bounded even for the largest volleys.
+        for (let i = 0; i < (data.first ? 12 : 3) && this.particles.length < 560; i++) {
+          const angle = -game.angle * Siege.DEG + (i % 2 ? 1 : -1) * (.13 + Math.random() * .52);
+          const speed = 180 + Math.random() * 265;
+          this.particles.push({ x: data.x, y: data.y, local: false, type: spec.tint, color: spec.color,
+            vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, gravity: 180,
+            size: 1.6 + Math.random() * 1.8, duration: .14 + Math.random() * .14, age: 0 });
+        }
       } else if (name === 'demolished') {
         this.shake = 12;
         for (let count = 0; count < 9; count++) {
@@ -3773,7 +3904,6 @@ globalThis.siegeFortMaps = {
     step(delta, game) {
       this.clock += delta;
       this.shake = Math.max(0, this.shake - 19 * delta);
-      this.recoil = Math.max(0, this.recoil - 10 * delta);
       this.damageFlash = Math.max(0, this.damageFlash - 5 * delta);
       for (let index = 0; index < this.flashes.length; index++) this.flashes[index] = Math.max(0, this.flashes[index] - delta * 4.8);
       for (const group of [this.particles, this.rings, this.labels, this.smoke]) {
@@ -3826,7 +3956,8 @@ globalThis.siegeFortMaps = {
           ctx.restore();
         } else {
           glow(ctx, item.x, item.y, radius * 4, item.type);
-          line(ctx, item.x, item.y, item.x - item.vx * .033, item.y - item.vy * .033, item.type === 'cyan' ? '#bfffff' : '#ffed99', radius);
+          line(ctx, item.x, item.y, item.x - item.vx * .033, item.y - item.vy * .033,
+            item.color || (item.type === 'cyan' ? '#bfffff' : '#ffed99'), radius);
         }
       }
       for (const label of this.labels) {
@@ -3897,8 +4028,6 @@ globalThis.siegeFortMaps = {
     if (drum) {
       groundShadow(ctx, 219, homeY, 317);
       ctx.drawImage(images.bastion, -124, homeY - 213, 624, 244);
-      circle(ctx, chamber.x, chamber.y, 64, '#213e63', '#483436', 8);
-      circle(ctx, chamber.x, chamber.y, 57, '#172c4f', '#fcb948', 8);
     } else {
       groundShadow(ctx, 270, 664, 293);
       ctx.drawImage(images.bastion, 0, 490, 540, 198);
@@ -4652,18 +4781,20 @@ globalThis.siegeFortMaps = {
 
   function drawProjectiles(ctx, game) {
     const spec = Siege.ammoTypes[game.ammoType];
-    const tint = { standard: 'cyan', swift: 'magenta', fire: 'red', frost: 'cyan', pierce: 'gold' }[game.ammoType];
+    // Shorten the tails in a dense stream so adjacent shots stay legible.
+    const tailTime = clamp(game.interval * game.pace * 1.12, .014, .044);
     ctx.save();
     ctx.lineCap = 'round';
     for (const shell of game.projectiles) {
       const { x: posX, y: posY, angle, speed, start, age } = shell;
-      const tail = trajectory(angle, speed, start, Math.max(0, age - .066));
-      const mid = trajectory(angle, speed, start, Math.max(0, age - .032));
+      const span = shell.lead ? .064 : tailTime;
+      const tail = trajectory(angle, speed, start, Math.max(0, age - span));
+      const mid = trajectory(angle, speed, start, Math.max(0, age - span * .46));
       const gold = game.charged || shell.lead;
-      line(ctx, tail.x, tail.y, posX, posY, spec.trail + (gold ? 'cf' : '85'), gold ? 9 : 7);
-      line(ctx, mid.x, mid.y, posX, posY, gold ? '#fff572' : spec.color, gold ? 5.5 : 4);
-      glow(ctx, posX, posY, shell.lead ? 31 : 17, gold ? 'gold' : tint);
-      circle(ctx, posX, posY, shell.lead ? 7 : 4.4, '#ffffff');
+      line(ctx, tail.x, tail.y, posX, posY, spec.trail + (shell.lead ? 'df' : 'ac'), shell.lead ? 11 : 7);
+      line(ctx, mid.x, mid.y, posX, posY, gold ? '#fff572' : spec.color, shell.lead ? 7 : 4);
+      glow(ctx, posX, posY, shell.lead ? 34 : 14, gold ? 'gold' : spec.tint);
+      circle(ctx, posX, posY, shell.lead ? 8 : 4.5, '#ffffff', gold ? '#ffb321' : spec.color, shell.lead ? 3 : 1.6);
     }
     ctx.restore();
   }
@@ -4684,6 +4815,19 @@ globalThis.siegeFortMaps = {
       this.effects = new Effects(this.reduced);
       this.stage = -1;
       this.prediction = null;
+    }
+
+    stepDuration(game) {
+      if (game.phase !== 'firing' || this.reduced) return STEP;
+      // One short accent at the first shot, then ease back to full speed as the
+      // last round clears the muzzle. Express both ends in standard-ammo time.
+      const t = (game.elapsed - cannon.windup) * game.pace;
+      const tail = t - (game.queue.length - 1) * game.interval * game.pace;
+      if (t <= -.10 || tail >= .16) return STEP;
+      const enter = clamp((t + .10) / .10, 0, 1);
+      const release = clamp(1 - tail / .16, 0, 1);
+      const accent = clamp(1 - t / .23, 0, 1);
+      return STEP * (1 + enter * release * (.24 + .53 * accent * accent));
     }
 
     resize(width, height, ui, portrait, short) {
@@ -4780,12 +4924,6 @@ globalThis.siegeFortMaps = {
         this.drum.draw(ctx, game, time, effects, true);
         effects.draw(ctx, game, true);
       }
-      if (game.guiding) {
-        const { x, y, radius, repeat } = game.guiding;
-        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-        circle(ctx, x, y, radius, null, '#091833ac', 3.5);
-        circle(ctx, x, y, radius, repeat ? '#ffdd651f' : null, repeat ? '#ffe786' : '#bfe6f590', 1.6);
-      }
     }
   }
 
@@ -4796,16 +4934,202 @@ globalThis.siegeFortMaps = {
   <script>
 (() => {
   'use strict';
+
+  // Estimate the work left per shot. During a volley the cannon has already
+  // spent the shot, but the shells and any tower refills are still in flight.
+  function battleMood(game, previous = 'steady') {
+    if (!game.fort.health || game.phase === 'won' || game.phase === 'lost') return null;
+    if (game.phase === 'firing') return previous;
+    if (!game.rounds) return null;
+    const total = game.level.endless ? game.fort.active.max : game.level.hp;
+    const perShot = game.fort.health / total / game.rounds;
+    return perShot <= .22 ? 'light' : perShot >= .4 ? 'tense' : 'steady';
+  }
+
+  // Original eight-bar phrases. A low root followed by the three upper voices.
+  const chords = {
+    G: [43, 55, 59, 62], D: [38, 54, 57, 62], Em: [40, 55, 59, 64],
+    C: [36, 55, 60, 64], Am: [45, 57, 60, 64], B: [35, 54, 59, 63]
+  };
+  const scores = {
+    steady: {
+      bpm: 104, changes: ['Em','C','G','D','Em','Am','C','D'],
+      melody: [
+        [64,0,67,71,0,69,67,0], [64,0,0,62,64,0,67,0],
+        [71,0,69,67,0,62,0,0], [66,0,69,0,0,67,66,0],
+        [64,0,67,71,0,74,71,0], [72,0,0,71,69,0,64,0],
+        [67,0,64,0,62,64,67,0], [69,0,66,0,62,0,0,0]
+      ]
+    },
+    light: {
+      bpm: 92, changes: ['G','D','Em','C','G','Am','D','G'],
+      melody: [
+        [71,0,74,0,79,0,0,76], [74,0,0,69,0,71,74,0],
+        [76,0,79,0,0,76,71,0], [72,0,0,0,67,0,0,69],
+        [71,0,74,0,79,0,81,0], [76,0,0,74,72,0,69,0],
+        [69,0,66,0,0,67,69,0], [67,0,0,0,0,0,0,0]
+      ]
+    },
+    tense: {
+      bpm: 130, changes: ['Em','Em','C','B','Em','C','Am','B'],
+      melody: [
+        [64,0,0,67,0,64,0,0], [71,0,0,69,0,67,66,0],
+        [64,0,0,67,0,72,0,0], [71,0,0,66,0,63,0,0],
+        [64,0,67,0,0,71,74,0], [72,0,0,71,0,67,64,0],
+        [69,0,0,72,0,69,67,0], [66,0,0,63,0,0,59,63]
+      ]
+    }
+  };
+
+  class BattleMusic {
+    constructor(ctx, output) {
+      this.ctx = ctx;
+      this.output = output;
+      const wave = partials => ctx.createPeriodicWave(new Float32Array(partials.length), Float32Array.from(partials));
+      this.voices = {
+        harp: wave([0, 1, .48, .22, .11, .08, .03]),
+        bell: wave([0, 1, .14, .02, .23, 0, 0, .035]),
+        strings: wave([0, 1, .49, .32, .19, .125, .06, .045, .025, .021]),
+        bass: wave([0, 1, .48, .21, .08])
+      };
+      // Soft brushed drum skin. Its own seed never draws from gameplay randomness.
+      this.skin = ctx.createBuffer(1, Math.floor(ctx.sampleRate * .22), ctx.sampleRate);
+      const samples = this.skin.getChannelData(0);
+      const random = Siege.randomStream(732);
+      let low = 0;
+      for (let i = 0; i < samples.length; i++) {
+        const time = i / ctx.sampleRate;
+        const white = random() * 2 - 1;
+        low += .23 * (white - low);
+        samples[i] = Math.min(1, time * 440) * (low + .07 * white) * Math.exp(-time * 30);
+      }
+    }
+
+    stop(when = this.ctx.currentTime, fade = .009) {
+      if (!this.mix) return;
+      this.mix.gain.cancelScheduledValues(when);
+      this.mix.gain.setTargetAtTime(0, when, fade);
+      this.mix = null;
+    }
+
+    change(mood, when) {
+      this.stop(when, .095);
+      this.mood = mood;
+      this.beat = 0;
+      const ctx = this.ctx;
+      const mix = this.mix = ctx.createGain();
+      mix.gain.value = 0;
+      mix.gain.setTargetAtTime(1, when, .06);
+      mix.connect(this.output);
+      this.notes = ctx.createGain();
+      this.notes.connect(mix);
+      // A single quiet reflection gives plucked notes space without a long tail.
+      const echo = ctx.createDelay(.5), send = ctx.createGain();
+      echo.delayTime.value = 45 / scores[mood].bpm;
+      send.gain.value = mood === 'tense' ? .06 : .14;
+      this.notes.connect(echo).connect(send).connect(mix);
+    }
+
+    note(voice, pitch, when, duration, volume, attack = .012) {
+      const osc = this.ctx.createOscillator();
+      const env = this.ctx.createGain();
+      if (voice === 'drum') {
+        osc.frequency.setValueAtTime(pitch, when);
+        osc.frequency.exponentialRampToValueAtTime(58, when + .1);
+      } else {
+        osc.setPeriodicWave(this.voices[voice]);
+        osc.frequency.value = 440 * 2 ** ((pitch - 69) / 12);
+        if (voice === 'strings') {
+          osc.detune.setValueAtTime(-7, when);
+          osc.detune.linearRampToValueAtTime(3, when + Math.min(.22, duration / 2));
+        }
+      }
+      env.gain.setValueAtTime(0, when);
+      env.gain.linearRampToValueAtTime(volume, when + attack);
+      if (voice === 'strings' && duration > 1) {
+        env.gain.linearRampToValueAtTime(volume * .64, when + duration * .64);
+      }
+      env.gain.exponentialRampToValueAtTime(.0001, when + duration);
+      osc.connect(env).connect(voice === 'drum' ? this.mix : this.notes);
+      osc.start(when);
+      osc.stop(when + duration + .01);
+      if (voice === 'drum') {
+        const hit = this.ctx.createBufferSource(), gain = this.ctx.createGain();
+        hit.buffer = this.skin;
+        hit.playbackRate.value = pitch / 175;
+        gain.gain.value = volume * .85;
+        hit.connect(gain).connect(this.mix);
+        hit.start(when);
+      }
+    }
+
+    playBeat(when) {
+      const style = scores[this.mood];
+      const step = 30 / style.bpm;
+      const bar = Math.floor(this.beat / 8) % style.changes.length;
+      const pos = this.beat % 8;
+      const chord = chords[style.changes[bar]];
+      const tune = style.melody[bar][pos];
+      const light = this.mood === 'light', tense = this.mood === 'tense';
+      if (pos === 0 || pos === 4) {
+        const bass = chord[0] + (pos && !tense ? 7 : 0);
+        this.note('bass', bass, when, step * 5, tense ? .125 : .087, .028);
+      }
+      if (tense) {
+        // Short low string ostinato and a 3+3+2 drum pattern.
+        const accent = pos === 0 || pos === 3 || pos === 6;
+        const pitch = pos % 2 ? chord[1] : chord[0] + 12;
+        this.note('strings', pitch, when, step * 1.65, accent ? .107 : .068, .018);
+        if (pos === 0) {
+          this.note('strings', chord[2] + 12, when, step * 9, .027, .39);
+          this.note('strings', chord[3], when, step * 9, .024, .32);
+        }
+        if (accent) this.note('drum', pos ? 164 : 122, when, .36, pos ? .145 : .19, .006);
+        if (pos === 7 && bar % 2) this.note('drum', 198, when + step / 2, .19, .085, .004);
+      } else {
+        if (pos === 0) {
+          for (const pitch of chord.slice(1)) this.note('strings', pitch, when, step * 9, light ? .016 : .021, .34);
+        }
+        const pattern = light ? [1,0,2,3,0,2,3,0] : [1,0,3,0,2,0,1,0];
+        const key = pattern[pos];
+        if (key) this.note('harp', chord[key], when + (light && pos % 2 ? .039 : 0), step * 4, .063);
+        if (!light && pos === 0) this.note('drum', 124, when, .39, .092, .009);
+      }
+      if (tune) {
+        if (light) this.note('bell', tune, when, 1.38, .065, .018);
+        else if (tense) this.note('strings', tune, when, .79, .082, .045);
+        else this.note('harp', tune, when, .98, .093);
+      }
+      this.beat++;
+      this.next += step;
+    }
+
+    update(mood, now = this.ctx.currentTime) {
+      if (!mood) return this.stop(now);
+      if (!this.mix || this.next < now) this.next = now + .015;
+      // Schedule against the audio clock. Change arrangements on a quarter beat.
+      while (this.next < now + .16) {
+        if (!this.mix || (this.mood !== mood && this.beat % 2 === 0)) this.change(mood, this.next);
+        this.playBeat(this.next);
+      }
+    }
+  }
+
   class Sound {
     constructor() {
       this.muted = false;
+      this.musicOff = false;
+      this.hidden = false;
       this.last = {};
-      try { this.muted = localStorage.getItem('siege-muted') === '1'; } catch {}
+      try {
+        this.muted = localStorage.getItem('siege-muted') === '1';
+        this.musicOff = localStorage.getItem('siege-music-off') === '1';
+      } catch {}
     }
 
     unlock() {
       const Audio = window.AudioContext || window.webkitAudioContext;
-      if (this.muted || !Audio) return;
+      if (this.muted || this.hidden || !Audio) return;
       if (!this.context) {
         const ctx = this.context = new Audio();
         this.output = ctx.createGain();
@@ -4814,16 +5138,29 @@ globalThis.siegeFortMaps = {
         this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
         const channel = this.noise.getChannelData(0);
         for (let index = 0; index < channel.length; index++) channel[index] = Math.random() * 2 - 1;
+        this.music = new BattleMusic(ctx, this.output);
       }
-      if (this.context.state === 'suspended') this.context.resume().catch(() => {});
+      if (this.context.state === 'suspended' || this.context.state === 'interrupted') this.context.resume().catch(() => {});
     }
 
-    toggle() {
-      this.muted = !this.muted;
+    applySettings() {
+      if (this.output) this.output.gain.value = this.muted || this.hidden ? 0 : .42;
+      if (this.muted || this.hidden || this.musicOff) this.music?.stop();
+    }
+
+    toggle(musicOnly = false) {
+      const name = musicOnly ? 'musicOff' : 'muted';
+      const key = musicOnly ? 'siege-music-off' : 'siege-muted';
+      this[name] = !this[name];
       this.unlock();
-      if (this.output) this.output.gain.value = this.muted ? 0 : .42;
-      try { localStorage.setItem('siege-muted', this.muted ? '1' : '0'); } catch {}
+      this.applySettings();
+      try { localStorage.setItem(key, this[name] ? '1' : '0'); } catch {}
       this.play('tap');
+    }
+
+    score(game) {
+      if (!this.music || this.muted || this.hidden || this.musicOff || this.context.state !== 'running') return;
+      this.music.update(battleMood(game, this.music.mood));
     }
 
     tone(start, end, duration, volume, wave = 'sine', delay = 0) {
@@ -4859,7 +5196,7 @@ globalThis.siegeFortMaps = {
     }
 
     play(name, data) {
-      if (!this.context || this.muted) return;
+      if (!this.context || this.muted || this.hidden) return;
       const now = this.context.currentTime;
       const throttle = { shot: .068, impact: .058, bounce: .042, tap: .06 };
       if (this.last[name] + (throttle[name] || 0) > now) return;
@@ -4942,7 +5279,7 @@ globalThis.siegeFortMaps = {
       }
     }
   }
-  Siege.Sound = Sound;
+  Object.assign(Siege, { Sound, BattleMusic, battleMood });
 })();
 
 </script>
@@ -5980,7 +6317,7 @@ globalThis.siegeFortMaps = {
   const icon = name => '<svg aria-hidden="true"><use href="#i-' + name + '"/></svg>';
   const sound = new Sound();
   // All progress shares one version. Sound preferences are independent.
-  const saveKey = 'siege-workshop-v3';
+  const saveKey = 'siege-workshop-v4';
   let workshopEditor;
   let memoryOnly = false;
   function loadWorkshop() {
@@ -6178,7 +6515,7 @@ globalThis.siegeFortMaps = {
       if (forecast[0]?.caught && game.canUseCrystal && prediction.throughGem) {
         hint('松手按 <b>' + ui.launchDegrees.textContent + '</b> 起球　·　仅 1 颗也会用掉星晶', 'gem');
       } else if (game.guiding.repeat) {
-        hint('松手沿用 <b>' + ui.launchDegrees.textContent + '</b>　·　拖出圈调整方向', 'pointer');
+        hint('松手沿用 <b>' + ui.launchDegrees.textContent + '</b>　·　拖远调整方向', 'pointer');
       } else if (!forecast.length) hint('热量过高！快找最近的出口', 'flame', true);
       else if (forecast.at(-1).empty) hint('第 ' + forecast.length + ' 碰会<b>耗尽光弹</b>　·　转向或提前接球', 'bounce', true);
       else hint('松手起球　·　' + forecast.length + ' 碰预估 <b>' + counts + end + '</b>', 'bounce');
@@ -6351,16 +6688,20 @@ globalThis.siegeFortMaps = {
   }
 
   function soundLabel() {
-    const title = sound.muted ? '开启音效' : '关闭音效';
+    const title = sound.muted ? '开启声音' : '关闭声音';
     ui.sound.title = title + ' (M)';
     ui.sound.setAttribute('aria-label', title);
     find('#sound use').setAttribute('href', sound.muted ? '#i-mute' : '#i-sound');
+    if (modal === 'pause') {
+      byId('volume').innerHTML = icon(sound.muted ? 'mute' : 'sound') + title;
+      byId('music').innerHTML = icon('music') + (sound.musicOff ? '开启配乐' : '关闭配乐');
+      byId('music').disabled = sound.muted;
+    }
   }
 
   function toggleSound() {
     sound.toggle();
     soundLabel();
-    if (modal === 'pause') byId('volume').innerHTML = icon(sound.muted ? 'mute' : 'sound') + (sound.muted ? '开启音效' : '关闭音效');
   }
 
   async function fullscreen() {
@@ -6659,7 +7000,7 @@ globalThis.siegeFortMaps = {
         '每局一次，通关后收藏。' + (castle ? '一炮攻破城堡' : '一炮拆完整塔') + '可得三星。'));
     const pages = [
       ['旋转接球',
-        lesson('bounce', '仓内短滑沿用角度，拖远调整', '轻点或在按下的小圈内松手，沿用当前角度起球。拖出圈可重新瞄准，拖回圈内恢复原角度。松手后只能转炮口。每炮可慢放一次，持续 3 秒。') +
+        lesson('bounce', '仓内短滑沿用角度，拖远调整', '轻点或短滑，沿用当前角度起球。拖远可重新瞄准，拖回按下的位置可恢复原角度。松手后只能转炮口。每炮可慢放一次，持续 3 秒。') +
         lesson('rotate', '拖外圈，出口和炮口一起转', '转开出口继续攒弹，接住金球自动齐射。绿弧指向' + (castle ? '城堡实体' : '当前层的护盾') + '，红叉表示首发会落空或被拦截。') +
         lesson('clock', '看板面预估弹量', '板面显示下一碰的效果，蓝标是剩余冷却碰数。带骰子的板会变动。逆转板依次扣 3、2、1 发再变成 ×2。归零算打空。') +
         lesson('flame', '高热时转向橙色落点', '提前接球排弹可以保住耐久。炸膛会损失 1 炮和 ' + Siege.damageStep + ' 耐久，升温加快 ' + Siege.heatPenalty + '%。')],
@@ -6725,6 +7066,7 @@ globalThis.siegeFortMaps = {
 
   function openDialog(kind) {
     if (!modal) previousFocus = document.activeElement;
+    sound.music?.stop();
     cancelPointer();
     modal = kind;
     ui.dialog.dataset.kind = kind;
@@ -6750,12 +7092,13 @@ globalThis.siegeFortMaps = {
       ui.title.textContent = '已暂停';
       ui.content.innerHTML = campaignProgress() +
         '<p class="summary">选择其他关卡将结束本局，道具保留</p>' +
-        '<div class="switches"><button id="volume"></button>' +
+        '<div class="switches"><button id="volume"></button><button id="music"></button>' +
         (document.fullscreenEnabled ? '<button id="full"></button>' : '') +
         '<button id="rules">' + icon('help') + '玩法</button></div>';
       find('.collection').after(levelPicker());
-      byId('volume').innerHTML = icon(sound.muted ? 'mute' : 'sound') + (sound.muted ? '开启音效' : '关闭音效');
+      soundLabel();
       byId('volume').onclick = toggleSound;
+      byId('music').onclick = () => { sound.toggle(true); soundLabel(); };
       byId('rules').onclick = () => openDialog('help');
       if (byId('full')) {
         byId('full').innerHTML = icon('full') + (document.fullscreenElement ? '退出全屏' : '全屏');
@@ -6894,6 +7237,12 @@ globalThis.siegeFortMaps = {
   // Keep the object used by the workbench and the battle. A shot already in
   // motion keeps its own geometry, walls and cooldowns until the next rearm.
   function syncProgress({ key, newValue }) {
+    if (key === 'siege-muted' || key === 'siege-music-off') {
+      sound[key === 'siege-muted' ? 'muted' : 'musicOff'] = newValue === '1';
+      sound.applySettings();
+      soundLabel();
+      return;
+    }
     if (!newValue || memoryOnly || !key?.startsWith(saveKey)) return;
     if (key === saveKey) {
       let data;
@@ -6930,8 +7279,14 @@ globalThis.siegeFortMaps = {
       keyboardFocus = false;
       sound.unlock();
     }, { passive: true });
+    // Some touch browsers only allow starting audio on release.
+    document.addEventListener('pointerup', e => {
+      if (e.pointerType === 'touch') sound.unlock();
+    }, { capture: true, passive: true });
     document.addEventListener('keydown', inputKey);
     document.addEventListener('visibilitychange', () => {
+      sound.hidden = document.hidden;
+      sound.applySettings();
       if (document.hidden && !modal && game.phase !== 'ready') openDialog('pause');
       lastFrame = performance.now();
     });
@@ -6971,10 +7326,14 @@ globalThis.siegeFortMaps = {
     lastFrame = now;
     if (!modal && !document.hidden) {
       accumulator += delta;
+      // Stretch the time between fixed ticks without changing collision order.
       while (accumulator >= STEP && !modal) {
+        const duration = renderer.stepDuration(game);
+        if (accumulator < duration) break;
+        accumulator -= duration;
         game.step(STEP);
-        accumulator -= STEP;
       }
+      if (!modal) sound.score(game);
       renderer.draw(game, delta);
       drawHud();
     }
