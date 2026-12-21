@@ -100,6 +100,10 @@ test('碰碰炮保留原地址，中英文卡片和两个挑战入口都能直�
  for(const lang of ['zh-CN','zh-TW','en','ja','ko']) assert.ok(html.includes('lang="'+lang+'"'))
  assert.match(html,/id="matter-license"/)
  assert.ok(Buffer.byteLength(html)<500000 && gzipSync(html).length<330000,'游戏冷启动入口超过传输预算')
+ const battle=html.indexOf('<!--battle-ready-->')
+ assert.ok(battle>html.indexOf('<canvas id="field"')&&battle<html.indexOf('SiegeBoot.fillStyles('),'缺少主线与扩展内容的分隔点')
+ assert.ok(gzipSync(html.slice(0,battle)).length<215000,'主线开炮前需下载的内容超过预算')
+ assert.doesNotMatch(home,/<link[^>]+rel="(?:preload|prefetch)"[^>]+chamber-siege/,'仅浏览首页时不预取游戏')
  const words=html.match(/data-words="(words-[a-f0-9]{16}\.js)"/)[1]
  const path='play/chamber-siege/'+words
  const src=await readFile(join(root,path),'utf8')

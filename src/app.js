@@ -71,6 +71,30 @@
     history.replaceState(null,'','#'+(previous||(state.page==='author'?'author/'+state.authorId:state.page)))
     closeDialog()
   }
+  // A visitor looking at the game detail or dwelling on Play can reuse
+  // the document in a new tab. Never run the game or fetch its art here.
+  const preparedGames=new Set()
+  function prepareGame(link,detail=false){
+    if(gallery||!link||!HTMLScriptElement.supports?.('speculationrules'))return
+    const url=new URL(link.href)
+    if(url.origin!==location.origin||url.pathname!=='/play/chamber-siege/'||!['','?lang=en'].includes(url.search))return
+    url.hash=''
+    setTimeout(()=>{
+      if(!link.isConnected||document.hidden||!navigator.onLine||preparedGames.has(url.href))return
+      if(detail ? !popup.open : !link.matches(':hover,:focus-visible'))return
+      const network=navigator.connection
+      if(network?.saveData||['slow-2g','2g','3g'].includes(network?.effectiveType)||matchMedia('(prefers-reduced-data: reduce)').matches)return
+      const rule=document.createElement('script')
+      rule.type='speculationrules'
+      rule.textContent=JSON.stringify({prefetch:[{source:'list',urls:[url.href]}]})
+      document.head.append(rule)
+      preparedGames.add(url.href)
+    },detail?250:140)
+  }
+  app.addEventListener('pointerover',event=>{
+    if(event.pointerType==='mouse')prepareGame(event.target.closest('a.go'))
+  })
+  app.addEventListener('focusin',event=>prepareGame(event.target.closest('a.go')))
   function openDialog(which,contents) {
     if(!popup.open){
       backFocus=document.activeElement
@@ -79,6 +103,7 @@
     modalKey=which
     inside.innerHTML=contents;toast.hidden=true
     if(!popup.open)popup.showModal()
+    prepareGame(inside.querySelector('a.button.primary'),true)
     popup.scrollTop=0
     $('[data-close]').focus({preventScroll:true})
   }
