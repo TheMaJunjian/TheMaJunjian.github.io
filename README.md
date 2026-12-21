@@ -27,7 +27,7 @@
 
 游戏仅在个人站展示。卡片信息放在 [project.json](./play/chamber-siege/project.json)，构建首页时合并。作品广场会读取仓库和站点的 `portfolio.json`，两处都保留原有清单。
 
-`play/chamber-siege/index.html` 内置了可以直接游玩的轻量画面。进入战场后再按需读取 `art/` 中的高清图片，图片缺失时仍可继续游玩。构建时仅复制入口和 `data-hd-art` 列出的 WebP。更新时同步替换这两部分，分别试射第一关、攻塔篇和无尽塔。游戏进度保存在玩家使用的浏览器中。封面 `media/chamber-siege.jpg` 是第一关穿过星晶时的实机画面。游戏使用了 AI 辅助编程和绘制美术，文件中保留了 Matter.js 的 MIT 许可。
+`play/chamber-siege/index.html` 自带简体中文和可直接操作的轻量战场。其他语言使用 `data-words` 中的词表文件，缩略图和高清图片按需读取。图片缺失时仍可继续游玩。更新时一起复制入口、对应的 `words-*.js` 和 `data-hd-art` 列出的 WebP。构建会核对词表的内容摘要。首页不会预载这些文件。发布前分别试射第一关、攻塔篇、无尽塔和英文入口。游戏进度保存在玩家使用的浏览器中。封面 `media/chamber-siege.jpg` 是第一关穿过星晶时的实机画面。游戏使用了 AI 辅助编程和绘制美术，文件中保留了 Matter.js 和 fzstd 的 MIT 许可。
 
 ## 素材
 

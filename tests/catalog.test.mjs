@@ -5,6 +5,7 @@ import {makeView} from '../src/view.mjs'
 import {readFile} from 'node:fs/promises'
 import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
+import {gzipSync} from 'node:zlib'
 const root=fileURLToPath(new URL('../',import.meta.url))
 const minimal=()=>({version:1,author:{id:'sample',name:'示例',bio:'试读'},projects:[{id:'book',title:'绘本',kind:'read',summary:'在线试读',url:'https://example.org/book',action:'阅读'}]})
 const state={lang:'zh',saved:[],page:'home',q:'',kind:'all'}
@@ -98,14 +99,20 @@ test('碰碰炮保留原地址，中英文卡片和两个挑战入口都能直�
  assert.match(html,/id="languagePicker"/)
  for(const lang of ['zh-CN','zh-TW','en','ja','ko']) assert.ok(html.includes('lang="'+lang+'"'))
  assert.match(html,/id="matter-license"/)
- assert.ok(Buffer.byteLength(html)<=1024*1024,'游戏入口应在 1 MiB 内')
+ assert.ok(Buffer.byteLength(html)<500000 && gzipSync(html).length<330000,'游戏冷启动入口超过传输预算')
+ const words=html.match(/data-words="(words-[a-f0-9]{16}\.js)"/)[1]
+ const path='play/chamber-siege/'+words
+ const src=await readFile(join(root,path),'utf8')
+ assert.equal(await readFile(join(root,'dist',path),'utf8'),src)
+ assert.ok(src.startsWith('globalThis.SiegeWords=')&&src.includes('Bounce Bounce Boom!'))
+ assert.ok(!home.includes(words),'作品集首页不预载游戏词表')
  const boot=html.indexOf('id="loading"')
  assert.ok(boot>0 && boot<8192 && boot<html.indexOf('data:image/webp;base64,'))
  assert.match(html,/重新加载/)
  assert.doesNotMatch(home,/play\/chamber-siege\/art\//)
  const detail=html.match(/\bdata-hd-art="([a-z ]+)"/)[1].split(' ')
  assert.equal(new Set(detail).size,detail.length)
- for(const key of ['valley','cliff','bastion','keep','sunhall','wyrmhall','nian','lantern','crab','yeti','ginger','owl'])assert.ok(detail.includes(key))
+ for(const key of ['valley','cliff','bastion','keep','sunhall','wyrmhall','nian','lantern','crab','yeti','ginger','owl','mininian','miniowl','minicitadel','minisunspire'])assert.ok(detail.includes(key))
  for(const name of detail){
   const path='play/chamber-siege/art/'+name+'.webp'
   assert.deepEqual(await readFile(join(root,'dist',path)),await readFile(join(root,path)))

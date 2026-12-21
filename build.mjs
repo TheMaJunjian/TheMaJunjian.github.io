@@ -1,6 +1,7 @@
 import {readFile, writeFile, mkdir, realpath, copyFile} from 'node:fs/promises'
 import {dirname, extname, resolve, sep} from 'node:path'
 import {fileURLToPath} from 'node:url'
+import {createHash} from 'node:crypto'
 import {cleanPortfolio, cleanSource} from './src/check.mjs'
 import {makeView} from './src/view.mjs'
 
@@ -116,12 +117,22 @@ await writeFile(resolve(dist,'index.html'),html)
 if(m.projects.some(p=>p.id==='chamber-siege' && new URL(p.url).pathname==='/play/chamber-siege/')){
   const game='play/chamber-siege/index.html'
   const art=dirname(game)+'/art/'
-  const detail=(await read(game)).match(/\bdata-hd-art="([a-z ]+)"/)?.[1]
+  const html=await read(game)
+  const detail=html.match(/\bdata-hd-art="([a-z ]+)"/)?.[1]
+  const words=html.match(/\bdata-words="(words-[a-f0-9]{16}\.js)"/)?.[1]
   if(!detail)throw Error('游戏入口缺少高清图片清单')
+  if(!words)throw Error('游戏入口缺少翻译词表')
   await mkdir(resolve(dist,art),{recursive:true})
   await copyFile(resolve(root,game),resolve(dist,game))
-  // Copy only the named, original WebPs. Project metadata stays out of dist.
+  // Only copy assets referenced by this build, including the optional dictionary.
   const base=await realpath(root)+sep
+  const dict=dirname(game)+'/'+words
+  const file=await realpath(resolve(root,dict))
+  if(!file.startsWith(base))throw Error('词表不在作品集目录')
+  const contents=await readFile(file)
+  const digest=createHash('sha256').update(contents).digest('hex').slice(0,16)
+  if(words!=='words-'+digest+'.js')throw Error('游戏与翻译词表版本不一致')
+  await writeFile(resolve(dist,dict),contents)
   for(const name of new Set(detail.split(' '))){
     const path=art+name+'.webp'
     const actual=await realpath(resolve(root,path))
