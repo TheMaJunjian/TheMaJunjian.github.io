@@ -49,7 +49,13 @@ test('正文保留作者原文，特殊字符显示为文字',()=>{
  assert.ok(html.includes('今日的 &lt;书&gt; &amp; 音乐'))
 })
 
-test('弹仓战争的卡片、详情和两个挑战入口都指向可独立运行的游戏',async()=>{
+test('附加链接的英语地址也要通过公开网址检查',()=>{
+ const sample=minimal()
+ sample.projects[0].links=[{name:'挑战',url:'https://example.org/play',urlEn:'http://localhost/play'}]
+ assert.throws(()=>cleanPortfolio(sample))
+})
+
+test('碰碰炮保留原地址，中英文卡片和两个挑战入口都能直接打开对应版本',async()=>{
  const shared=JSON.parse(await readFile(join(root,'portfolio.json'),'utf8'))
  if(shared.author.id!=='themajunjian')return
  assert.ok(!shared.projects.some(p=>p.id==='chamber-siege'))
@@ -63,18 +69,24 @@ test('弹仓战争的卡片、详情和两个挑战入口都指向可独立运�
  assert.deepEqual(m.projects.filter(p=>p.id!=='chamber-siege').map(p=>p.id),shared.projects.map(p=>p.id))
  const game=m.projects.find(p=>p.id==='chamber-siege')
  assert.ok(game)
+ assert.equal(game.title,'碰碰炮')
+ assert.equal(game.titleEn,'Bounce Bounce Boom!')
+ assert.ok(game.summary.includes('炮手别贪，再弹就炸！'))
+ assert.doesNotMatch(home,/弹仓战争|Chamber Siege|The game is in Chinese/)
  assert.equal(game.kind,'play')
  assert.equal(game.access,'web')
  const entry=new URL('play/chamber-siege/',m.author.site).href
  assert.equal(game.url,entry)
+ assert.equal(game.urlEn,entry+'?lang=en')
  assert.deepEqual(game.links.map(l=>l.url),[entry+'#level-7',entry+'#endless'])
  Object.assign(game,{coverKey:'game-cover',bookKeys:[]})
  for(const lang of ['zh','en']){
   const ui=makeView({mode:'personal',portfolios:[m]},{...state,lang})
   const p=ui.find(m.author.id+'/'+game.id)
   const detail=ui.detail(p)
-  assert.ok(ui.grid([p]).includes('href="'+entry+'"'))
-  for(const url of [entry,...game.links.map(l=>l.url)])assert.ok(detail.includes('href="'+url+'"'))
+  const launch=lang==='en'?entry+'?lang=en':entry
+  assert.ok(ui.grid([p]).includes('href="'+launch+'"'))
+  for(const url of [launch,launch+'#level-7',launch+'#endless'])assert.ok(detail.includes('href="'+url+'"'))
   assert.match(detail,/shot-siege game-cover/)
   assert.ok(detail.includes(ui.tr(game,'action')))
  }
@@ -82,6 +94,9 @@ test('弹仓战争的卡片、详情和两个挑战入口都指向可独立运�
  assert.ok(html===await readFile(join(root,'dist/play/chamber-siege/index.html'),'utf8'))
  assert.doesNotMatch(home,/<canvas id="field"/)
  assert.match(html,/<canvas id="field"/)
+ assert.match(html,/<meta name="application-name" content="碰碰炮"/)
+ assert.match(html,/id="languagePicker"/)
+ for(const lang of ['zh-CN','zh-TW','en','ja','ko']) assert.ok(html.includes('lang="'+lang+'"'))
  assert.match(html,/id="matter-license"/)
  assert.ok(Buffer.byteLength(html)<=1024*1024,'游戏入口应在 1 MiB 内')
  const boot=html.indexOf('id="loading"')
@@ -90,7 +105,7 @@ test('弹仓战争的卡片、详情和两个挑战入口都指向可独立运�
  assert.doesNotMatch(home,/play\/chamber-siege\/art\//)
  const detail=html.match(/\bdata-hd-art="([a-z ]+)"/)[1].split(' ')
  assert.equal(new Set(detail).size,detail.length)
- for(const key of ['valley','cliff','bastion','keep','sunhall','wyrmhall'])assert.ok(detail.includes(key))
+ for(const key of ['valley','cliff','bastion','keep','sunhall','wyrmhall','nian','lantern','crab','yeti','ginger','owl'])assert.ok(detail.includes(key))
  for(const name of detail){
   const path='play/chamber-siege/art/'+name+'.webp'
   assert.deepEqual(await readFile(join(root,'dist',path)),await readFile(join(root,path)))

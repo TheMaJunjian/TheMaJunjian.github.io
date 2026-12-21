@@ -2,7 +2,7 @@
 
 [打开作品集](https://themajunjian.github.io/) · [广场同步清单](https://themajunjian.github.io/portfolio.json) · [作品广场](https://themajunjian.github.io/portfolio-gallery/) · [制作自己的作品集](https://themajunjian.github.io/portfolio-gallery/#join)
 
-这里收录了白龙娘 Astra 的漫画与圣诞礼物、弹仓战争、星页邮局、环序、天道酬勤、公论、个人平台数据导出和作品广场。每件作品都提供使用入口，部分作品需要 AI、账号或本地安装。
+这里收录了白龙娘 Astra 的漫画与圣诞礼物、碰碰炮、星页邮局、环序、天道酬勤、公论、个人平台数据导出和作品广场。每件作品都提供使用入口，部分作品需要 AI、账号或本地安装。
 
 ## 更新作品
 
@@ -19,9 +19,11 @@
 - `titleEn`、`summaryEn`、`detailsEn`、`actionEn` 和 `urlEn` 是可选的英语版本。缺失时沿用原内容。界面提供中英切换，目标网站的语言由各作品决定。
 - 只填可公开、无个人访问凭据的 HTTPS 地址。不要把个人信件、私人礼物、账号资料或尚未公开的项目放到这里。
 
-## 弹仓战争
+## 碰碰炮
 
-[直接开玩](https://themajunjian.github.io/play/chamber-siege/) · [挑战高塔](https://themajunjian.github.io/play/chamber-siege/#level-7) · [无尽塔](https://themajunjian.github.io/play/chamber-siege/#endless)
+[直接开玩](https://themajunjian.github.io/play/chamber-siege/) · [Play in English](https://themajunjian.github.io/play/chamber-siege/?lang=en) · [挑战高塔](https://themajunjian.github.io/play/chamber-siege/#level-7) · [无尽塔（需解锁）](https://themajunjian.github.io/play/chamber-siege/#endless)
+
+炮手别贪，再弹就炸！主线共 24 关，圣诞和新春各有三场接力挑战。点地球图标可在简体中文、繁體中文、English、日本語、한국어之间切换。英文作品卡和附加入口使用 `urlEn` 打开英语版。
 
 游戏仅在个人站展示。卡片信息放在 [project.json](./play/chamber-siege/project.json)，构建首页时合并。作品广场会读取仓库和站点的 `portfolio.json`，两处都保留原有清单。
 

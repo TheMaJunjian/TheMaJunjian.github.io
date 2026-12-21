@@ -196,7 +196,7 @@ export function makeView(data, state) {
   }
   function detail(p){
     if(!p) return ''
-    const extra=p.links.map(l=>ext(l.url,esc(tr(l,'name')),'textlink')).join('')
+    const extra=p.links.map(l=>ext(tr(l,'url'),esc(tr(l,'name')),'textlink')).join('')
     const nearby=p.related.map(k=>find(p.a.id+'/'+k)).filter(Boolean)
     return `<div class="detail-art">${screenPreview(p)}</div>
     <div class="inside">

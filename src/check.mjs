@@ -60,7 +60,10 @@ export function cleanPortfolio(input) {
       cover:media(p.cover), extraCovers:list(p.extraCovers,2,'书封').map(x=>media(x)),
       art:choice(p.art || 'standard',['standard','portrait','books','timer','level','discuss','files'],'art'),
       access:choice(p.access || 'web',['web','ai','login','install'],'access'),
-      links:list(p.links,4,'附加链接').map(l=>({name:text(l?.name,'链接名',36,true),nameEn:text(l?.nameEn,'英文链接名',64),url:url(l?.url,true)})),
+      links:list(p.links,4,'附加链接').map(l=>({
+        name:text(l?.name,'链接名',36,true),nameEn:text(l?.nameEn,'英文链接名',64),
+        url:url(l?.url,true),urlEn:url(l?.urlEn)
+      })),
       related:list(p.related,5,'关联作品').map(id)
     }
     if (item.art==='books' && (!item.cover || item.extraCovers.filter(Boolean).length!==2)) fail('books 需要主图和两张 extraCovers')
