@@ -27,6 +27,8 @@
 
 游戏仅在个人站展示。卡片信息放在 [project.json](./play/chamber-siege/project.json)，构建首页时合并。作品广场会读取仓库和站点的 `portfolio.json`，两处都保留原有清单。
 
+新玩家默认使用轻量画面。在「暂停 → 设置」里选「高清画面」并继续游戏，亮线会从左向右扫过战场。线右侧保留切换前的画面，扫过的区域显示高清。设备会记住选择。可用[轻量预览](https://themajunjian.github.io/play/chamber-siege/?art=drawn)或[高清预览](https://themajunjian.github.io/play/chamber-siege/?art=full)直接查看两种效果。
+
 `play/chamber-siege/index.html` 自带简体中文和可直接操作的轻量战场。同一个 HTML 请求先提供主线战斗，再补齐工坊、擂台、复盘和节日角色。其他语言使用 `data-words` 中的词表文件，缩略图和高清图片按需读取。图片缺失时仍可继续游玩。更新时一起复制入口、对应的 `words-*.js` 和 `data-hd-art` 列出的 WebP。构建会核对词表的内容摘要。
 
 只看首页不会下载游戏。打开游戏详情，或把鼠标、键盘焦点停在「直接开玩」时，支持预取的浏览器可先取一次对应语言的 HTML。此时不执行游戏，也不加载高清图片或词表。浏览器报告省流量、慢速网络或离线时跳过。发布前分别试射第一关、攻塔篇、无尽塔和英文入口。游戏进度保存在玩家使用的浏览器中。封面 `media/chamber-siege.jpg` 是第一关穿过星晶时的实机画面。游戏使用了 AI 辅助编程和绘制美术，文件中保留了 Matter.js 和 fzstd 的 MIT 许可。
