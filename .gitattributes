@@ -2,9 +2,3 @@
 *.webp binary
 *.png binary
 *.jpg binary
-# Prebuilt game payloads are verified byte for byte by build.mjs.
-# Keep release hashes stable and omit very long encoded lines in diffs.
-/play/chamber-siege/index.html -text -diff linguist-generated=true
-/play/chamber-siege/lite.html -text -diff linguist-generated=true
-/play/chamber-siege/tools-*.js -text -diff linguist-generated=true
-/play/chamber-siege/words-*.js -text -diff linguist-generated=true

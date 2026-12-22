@@ -21,17 +21,13 @@
 
 ## 碰碰炮
 
-[直接开玩](https://themajunjian.github.io/play/chamber-siege/) · [省流开玩](https://themajunjian.github.io/play/chamber-siege/lite.html?art=drawn) · [Play in English](https://themajunjian.github.io/play/chamber-siege/?lang=en) · [挑战高塔](https://themajunjian.github.io/play/chamber-siege/#level-7) · [无尽塔（需解锁）](https://themajunjian.github.io/play/chamber-siege/#endless)
+[直接开玩](https://themajunjian.github.io/play/chamber-siege/) · [Play in English](https://themajunjian.github.io/play/chamber-siege/?lang=en) · [挑战高塔](https://themajunjian.github.io/play/chamber-siege/#level-7) · [无尽塔（需解锁）](https://themajunjian.github.io/play/chamber-siege/#endless)
 
 炮手别贪，再弹就炸！主线共 24 关，圣诞和新春各有三场接力挑战。点地球图标可在简体中文、繁體中文、English、日本語、한국어之间切换。英文作品卡和附加入口使用 `urlEn` 打开英语版。
 
 游戏仅在个人站展示。卡片信息放在 [project.json](./play/chamber-siege/project.json)，构建首页时合并。作品广场会读取仓库和站点的 `portfolio.json`，两处都保留原有清单。
 
-`play/chamber-siege/index.html` 自带简体中文和可直接操作的战场。同一个 HTML 请求先提供主线战斗，再补齐工坊、擂台、复盘和节日角色。其他语言使用 `data-words` 中的词表文件，缩略图和高清图片按需读取。图片缺失时仍可继续游玩。
-
-当浏览器报告省流偏好或 2G 及以下网络，作品集的开玩、攻塔和无尽塔按钮直接指向 `lite.html`，保留语言与关卡。新玩家用约 206 KB 即可打完简中第一关。首次打开工坊、复盘、擂台、节日挑战或切回高清时，页面再取约 104 KB 的扩展。手动选择过画质的玩家保留原设置。
-
-更新时一起复制两个入口、`data-tools` 指定的 `tools-*.js`、对应的 `words-*.js` 和 `data-hd-art` 列出的 WebP。构建会核对扩展与普通入口配对，并检查词表内容摘要。
+`play/chamber-siege/index.html` 自带简体中文和可直接操作的轻量战场。同一个 HTML 请求先提供主线战斗，再补齐工坊、擂台、复盘和节日角色。其他语言使用 `data-words` 中的词表文件，缩略图和高清图片按需读取。图片缺失时仍可继续游玩。更新时一起复制入口、对应的 `words-*.js` 和 `data-hd-art` 列出的 WebP。构建会核对词表的内容摘要。
 
 只看首页不会下载游戏。打开游戏详情，或把鼠标、键盘焦点停在「直接开玩」时，支持预取的浏览器可先取一次对应语言的 HTML。此时不执行游戏，也不加载高清图片或词表。浏览器报告省流量、慢速网络或离线时跳过。发布前分别试射第一关、攻塔篇、无尽塔和英文入口。游戏进度保存在玩家使用的浏览器中。封面 `media/chamber-siege.jpg` 是第一关穿过星晶时的实机画面。游戏使用了 AI 辅助编程和绘制美术，文件中保留了 Matter.js 和 fzstd 的 MIT 许可。
 
