@@ -27,6 +27,8 @@
 
 游戏仅在个人站展示。卡片信息放在 [project.json](./play/chamber-siege/project.json)，构建首页时合并。作品广场会读取仓库和站点的 `portfolio.json`，两处都保留原有清单。
 
+工坊出现红点时，按「装配 → 带点的分类」找到新板，点一下板卡即可查看，无须装备。拼仓和强化共用已读状态。补给箱亮点时，进入领取当天的免费炮弹。
+
 新玩家默认使用轻量画面。在「暂停 → 设置」里选「高清画面」并继续游戏，亮线会从左向右扫过战场。线右侧保留切换前的画面，扫过的区域显示高清。设备会记住选择。可用[轻量预览](https://themajunjian.github.io/play/chamber-siege/?art=drawn)或[高清预览](https://themajunjian.github.io/play/chamber-siege/?art=full)直接查看两种效果。
 
 `play/chamber-siege/index.html` 自带简体中文和可直接操作的轻量战场。同一个 HTML 请求先提供主线战斗，再补齐工坊、擂台、复盘和节日角色。其他语言使用 `data-words` 中的词表文件，缩略图和高清图片按需读取。图片缺失时仍可继续游玩。更新时一起复制入口、对应的 `words-*.js` 和 `data-hd-art` 列出的 WebP。构建会核对词表的内容摘要。
