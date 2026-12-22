@@ -6,6 +6,7 @@ import {readFile} from 'node:fs/promises'
 import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 import {gzipSync} from 'node:zlib'
+import {createHash} from 'node:crypto'
 const root=fileURLToPath(new URL('../',import.meta.url))
 const minimal=()=>({version:1,author:{id:'sample',name:'示例',bio:'试读'},projects:[{id:'book',title:'绘本',kind:'read',summary:'在线试读',url:'https://example.org/book',action:'阅读'}]})
 const state={lang:'zh',saved:[],page:'home',q:'',kind:'all'}
@@ -105,6 +106,17 @@ test('碰碰炮保留原地址，中英文卡片和两个挑战入口都能直�
  assert.ok(gzipSync(html.slice(0,battle)).length<215000,'主线开炮前需下载的内容超过预算')
  assert.doesNotMatch(home,/<link[^>]+rel="(?:preload|prefetch)"[^>]+chamber-siege/,'仅浏览首页时不预取游戏')
  const words=html.match(/data-words="(words-[a-f0-9]{16}\.js)"/)[1]
+ const folder='play/chamber-siege/'
+ const lite=await readFile(join(root,folder,'lite.html'),'utf8')
+ const extra=lite.match(/data-tools="(tools-[a-f0-9]{16}\.js)"/)[1]
+ assert.equal(extra,'tools-'+createHash('sha256').update(html).digest('hex').slice(0,16)+'.js')
+ const script=await readFile(join(root,folder,extra),'utf8')
+ assert.ok(lite===await readFile(join(root,'dist',folder,'lite.html'),'utf8'))
+ assert.ok(script===await readFile(join(root,'dist',folder,extra),'utf8'))
+ assert.ok(lite.includes('data-words="'+words+'"')&&lite.includes('id="matter-license"'))
+ assert.ok(lite.includes('<canvas id="field"')&&!lite.includes('SiegeBoot.more=new'))
+ assert.ok(html.includes(script)&&!lite.includes(script)&&!home.includes(extra))
+ assert.ok(gzipSync(lite).length<215000&&gzipSync(script).length<110000,'省流入口或扩展下载量超过预算')
  const path='play/chamber-siege/'+words
  const src=await readFile(join(root,path),'utf8')
  assert.equal(await readFile(join(root,'dist',path),'utf8'),src)

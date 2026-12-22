@@ -49,12 +49,14 @@
     const base=gallery?ui.tr(data,'name'):data.portfolios[0].author.name
     document.title=(suffix?suffix+' · ':'')+base+' · '+(gallery?t('独立创作者的作品集','Independent creators'):t('个人作品集','Portfolio'))
     app.innerHTML=ui.main()
+    chooseGameLinks(app)
     $('[data-close]').setAttribute('aria-label',t('关闭','Close'))
   }
   function refreshGrid(){
     const items=ui.selection()
     if(!items.length||!$('#results')){draw();return}
     $('#results').innerHTML=ui.grid(items)
+    chooseGameLinks($('#results'))
     $('#count').textContent=ui.filtered(items).length
     for(const btn of document.querySelectorAll('[data-kind]'))btn.setAttribute('aria-pressed',String(btn.dataset.kind===state.kind))
     if($('.search input')&&$('.search input').value!==state.q)$('.search input').value=state.q
@@ -71,19 +73,39 @@
     history.replaceState(null,'','#'+(previous||(state.page==='author'?'author/'+state.authorId:state.page)))
     closeDialog()
   }
+  // Choose an entry before navigation, with no redirect or network probe.
+  // Keep share URLs canonical, and preserve English and tower deep links.
+  const gamePath='/play/chamber-siege/'
+  const reducedData=matchMedia('(prefers-reduced-data: reduce)')
+  function saveData(){
+    const network=navigator.connection
+    return reducedData.matches||network?.saveData||['slow-2g','2g'].includes(network?.effectiveType)
+  }
+  function chooseGameLinks(container){
+    if(gallery)return
+    const path=gamePath+(saveData()?'lite.html':'')
+    for(const link of container.querySelectorAll('a[href*="/play/chamber-siege/"]')){
+      if(link.origin!==location.origin||!['','?lang=en'].includes(link.search))continue
+      if(link.pathname===gamePath||link.pathname===gamePath+'lite.html')link.pathname=path
+    }
+  }
+  if(!gallery){
+    const update=()=>chooseGameLinks(document)
+    navigator.connection?.addEventListener?.('change',update)
+    reducedData.addEventListener?.('change',update)
+  }
   // A visitor looking at the game detail or dwelling on Play can reuse
   // the document in a new tab. Never run the game or fetch its art here.
   const preparedGames=new Set()
   function prepareGame(link,detail=false){
     if(gallery||!link||!HTMLScriptElement.supports?.('speculationrules'))return
     const url=new URL(link.href)
-    if(url.origin!==location.origin||url.pathname!=='/play/chamber-siege/'||!['','?lang=en'].includes(url.search))return
+    if(url.origin!==location.origin||url.pathname!==gamePath||!['','?lang=en'].includes(url.search))return
     url.hash=''
     setTimeout(()=>{
       if(!link.isConnected||document.hidden||!navigator.onLine||preparedGames.has(url.href))return
       if(detail ? !popup.open : !link.matches(':hover,:focus-visible'))return
-      const network=navigator.connection
-      if(network?.saveData||['slow-2g','2g','3g'].includes(network?.effectiveType)||matchMedia('(prefers-reduced-data: reduce)').matches)return
+      if(saveData()||navigator.connection?.effectiveType==='3g')return
       const rule=document.createElement('script')
       rule.type='speculationrules'
       rule.textContent=JSON.stringify({prefetch:[{source:'list',urls:[url.href]}]})
@@ -102,6 +124,7 @@
     }
     modalKey=which
     inside.innerHTML=contents;toast.hidden=true
+    chooseGameLinks(inside)
     if(!popup.open)popup.showModal()
     prepareGame(inside.querySelector('a.button.primary'),true)
     popup.scrollTop=0

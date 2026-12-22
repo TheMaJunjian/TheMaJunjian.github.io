@@ -124,8 +124,24 @@ if(m.projects.some(p=>p.id==='chamber-siege' && new URL(p.url).pathname==='/play
   if(!words)throw Error('游戏入口缺少翻译词表')
   await mkdir(resolve(dist,art),{recursive:true})
   await copyFile(resolve(root,game),resolve(dist,game))
-  // Only copy assets referenced by this build, including the optional dictionary.
+  // The smaller entry pauses the same compressed stream. Its continuation
+  // must come from this exact build, rather than a cached older release.
   const base=await realpath(root)+sep
+  const lite=dirname(game)+'/lite.html'
+  const source=await realpath(resolve(root,lite))
+  if(!source.startsWith(base))throw Error('省流入口不在作品集目录')
+  const metered=await readFile(source,'utf8')
+  const pair=createHash('sha256').update(html).digest('hex').slice(0,16)
+  const extra='tools-'+pair+'.js'
+  if(!metered.includes('data-tools="'+extra+'"')||!metered.includes('data-words="'+words+'"')||
+    !metered.includes('data-hd-art="'+detail+'"'))throw Error('省流入口与普通入口版本不一致')
+  const script=dirname(game)+'/'+extra
+  const tools=await realpath(resolve(root,script))
+  if(!tools.startsWith(base))throw Error('游戏扩展不在作品集目录')
+  const block=await readFile(tools,'utf8')
+  if(!block.includes('SiegeBoot.complete(')||!html.includes('<script>'+block+'</script>'))throw Error('游戏扩展与主线版本不一致')
+  await writeFile(resolve(dist,lite),metered)
+  await writeFile(resolve(dist,script),block)
   const dict=dirname(game)+'/'+words
   const file=await realpath(resolve(root,dict))
   if(!file.startsWith(base))throw Error('词表不在作品集目录')
