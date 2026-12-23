@@ -21,11 +21,11 @@
 
 ## 碰碰炮
 
-[在 itch.io 免费玩 · Bounce Bounce Boom!](https://astranorthpole.itch.io/bounce-bounce-boom) · [用 TapTap App 试玩](https://www.taptap.cn/app/1199487)
+[在 itch.io 免费玩 · Bounce Bounce Boom!](https://astranorthpole.itch.io/bounce-bounce-boom) · [用 TapTap App 试玩](https://www.taptap.cn/app/1199487) · [TapTap Play 网页版](https://play.taptap.com/g/r2q9yb-bounce-bounce-boom)
 
 炮手别贪，再弹就炸！拖动金球，松手起球。转动外圈让炮口接住金球，同时瞄准城堡。闯过 24 关，收集反射板，自由拼仓，挑战无尽塔。圣诞和新春各有三场接力挑战。点地球图标可切换简体中文、繁體中文、English、日本語、한국어。
 
-中英文作品卡的主按钮和复制链接指向 itch.io 网页版。详情页另有 TapTap 手机试玩入口。两个平台分别保留进度，TapTap 版未开放跨站迁移。浏览作品集时不会预取游戏。个人站从 [project.json](./play/chamber-siege/project.json) 加入卡片，作品广场读取的 `portfolio.json` 保持独立。
+中英文作品卡的主按钮和复制链接指向 itch.io 网页版。详情页另有 TapTap App 手机试玩和 TapTap Play 网页版。三个平台分别保存进度。原站与 itch.io 之间可手动迁移，两款 TapTap 版本均使用各自的存档。浏览作品集时不会预取游戏。个人站从 [project.json](./play/chamber-siege/project.json) 加入卡片，作品广场读取的 `portfolio.json` 保持独立。
 
 工坊出现红点时，按「装配 → 带点的分类」找到新板，点一下板卡即可查看，无须装备。拼仓和强化共用已读状态。补给箱亮点时，进入领取当天的免费炮弹。
 

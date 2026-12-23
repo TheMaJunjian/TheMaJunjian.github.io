@@ -56,7 +56,7 @@ test('附加链接的英语地址也要通过公开网址检查',()=>{
  assert.throws(()=>cleanPortfolio(sample))
 })
 
-test('碰碰炮中英文详情提供 TapTap 试玩，主按钮保留 itch.io，旧书签和游戏资源可用',async()=>{
+test('碰碰炮中英文详情区分 TapTap App 和 TapTap Play，保留 itch.io 主按钮、旧书签和资源',async()=>{
  const shared=JSON.parse(await readFile(join(root,'portfolio.json'),'utf8'))
  if(shared.author.id!=='themajunjian')return
  assert.ok(!shared.projects.some(p=>p.id==='chamber-siege'))
@@ -79,7 +79,8 @@ test('碰碰炮中英文详情提供 TapTap 试玩，主按钮保留 itch.io，�
  const entry='https://astranorthpole.itch.io/bounce-bounce-boom'
  assert.equal(game.url,entry)
  const tap='https://www.taptap.cn/app/1199487'
- assert.deepEqual(game.links.map(l=>l.url),[tap])
+ const play='https://play.taptap.com/g/r2q9yb-bounce-bounce-boom'
+ assert.deepEqual(game.links.map(l=>l.url),[tap,play])
  assert.doesNotMatch(home,/play\/chamber-siege\/|speculationrules|解锁炮口后|Unlock the barrel/)
  Object.assign(game,{coverKey:'game-cover',bookKeys:[]})
  for(const lang of ['zh','en']){
@@ -94,6 +95,9 @@ test('碰碰炮中英文详情提供 TapTap 试玩，主按钮保留 itch.io，�
   }
   assert.equal(detail.split('href="'+tap+'"').length-1,1)
   assert.ok(detail.includes(lang==='en'?'Play in the TapTap app':'用 TapTap App 试玩'))
+  assert.equal(detail.split('href="'+play+'"').length-1,1)
+  assert.ok(detail.includes(lang==='en'?'Play on TapTap Play':'TapTap Play 网页版'))
+  assert.doesNotMatch(detail,/play\.taptap\.com\/(?:p|works|authorize)\//)
   assert.ok(detail.includes(lang==='en'?'saves progress separately':'各自保存进度'))
   assert.match(detail,/shot-siege game-cover/)
  }
