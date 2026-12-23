@@ -7,28 +7,13 @@
   "labelEn": "Ricochet game",
   "summary": "炮手别贪，再弹就炸！一颗金球，三次开炮的机会，你敢让它再弹几次？",
   "summaryEn": "One ball. Three shots. A castle to bring down. Risk one more bounce or fire before your cannon blows?",
-  "details": "轻点金球，或拖动选方向。金球碰板攒弹，弹仓也在升温。解锁炮口后，转动外圈接球，整仓齐射。一颗光弹穿过星晶，整炮伤害翻倍。主线共 24 关，沿途收集反射板，拼出自己的弹仓。圣诞和新春还有限时三连战。手机和电脑都能玩，点地球图标可切换五种语言。",
-  "detailsEn": "Tap to launch or drag to aim. Build up ammo with each bounce, but watch the heat! Unlock the barrel and turn the rim to catch the ball. Hit the crystal to double the whole volley’s damage. Build your own chamber across 24 stages and face three bosses at Christmas or Lunar New Year. Tap the globe for five languages.",
-  "action": "直接开玩",
-  "actionEn": "Play now",
-  "url": "https://themajunjian.github.io/play/chamber-siege/",
-  "urlEn": "https://themajunjian.github.io/play/chamber-siege/?lang=en",
+  "details": "拖动金球，松手起球。金球在反射板之间攒弹，弹仓也在升温。现在转动外圈接球开炮，还是再弹一次，多攒几发？手动接球后，只要一发穿过星晶，整轮伤害翻倍。闯过 24 关，用收集到的反射板拼出自己的弹仓，再挑战无尽塔。手机、电脑都能免费玩，点地球图标可切换五种语言。",
+  "detailsEn": "Drag the gold orb and release. Build up ammo as it bounces and watch the heat. Turn the barrel to catch it, or risk one more bounce. After a manual catch, send a single round through the Star Gem to double the damage of the whole volley. Build your own chamber across 24 stages, then take on the Endless Tower. Play free on mobile and desktop. Tap the globe to switch languages.",
+  "action": "在 itch.io 玩",
+  "actionEn": "Play on itch.io",
+  "url": "https://astranorthpole.itch.io/bounce-bounce-boom",
   "cover": "media/chamber-siege.jpg",
   "access": "web",
-  "links": [
-    {
-      "name": "挑战高塔",
-      "nameEn": "Tower campaign",
-      "url": "https://themajunjian.github.io/play/chamber-siege/#level-7",
-      "urlEn": "https://themajunjian.github.io/play/chamber-siege/?lang=en#level-7"
-    },
-    {
-      "name": "无尽塔（需解锁）",
-      "nameEn": "Endless Tower (unlock required)",
-      "url": "https://themajunjian.github.io/play/chamber-siege/#endless",
-      "urlEn": "https://themajunjian.github.io/play/chamber-siege/?lang=en#endless"
-    }
-  ],
   "related": [
     "astra-santa"
   ]

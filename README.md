@@ -21,21 +21,21 @@
 
 ## 碰碰炮
 
-[直接开玩](https://themajunjian.github.io/play/chamber-siege/) · [Play in English](https://themajunjian.github.io/play/chamber-siege/?lang=en) · [挑战高塔](https://themajunjian.github.io/play/chamber-siege/#level-7) · [无尽塔（需解锁）](https://themajunjian.github.io/play/chamber-siege/#endless)
+[在 itch.io 免费玩 · Bounce Bounce Boom!](https://astranorthpole.itch.io/bounce-bounce-boom)
 
-炮手别贪，再弹就炸！主线共 24 关，圣诞和新春各有三场接力挑战。点地球图标可在简体中文、繁體中文、English、日本語、한국어之间切换。英文作品卡和附加入口使用 `urlEn` 打开英语版。
+炮手别贪，再弹就炸！拖动金球，松手起球。转动外圈让炮口接住金球，同时瞄准城堡。闯过 24 关，收集反射板，自由拼仓，挑战无尽塔。圣诞和新春各有三场接力挑战。点地球图标可切换简体中文、繁體中文、English、日本語、한국어。
 
-游戏仅在个人站展示。卡片信息放在 [project.json](./play/chamber-siege/project.json)，构建首页时合并。作品广场会读取仓库和站点的 `portfolio.json`，两处都保留原有清单。
+中英文作品卡、详情和复制链接共用已上线的玩家地址。浏览作品集时不会预取游戏。个人站从 [project.json](./play/chamber-siege/project.json) 加入卡片，作品广场读取的 `portfolio.json` 保持独立。
 
 工坊出现红点时，按「装配 → 带点的分类」找到新板，点一下板卡即可查看，无须装备。拼仓和强化共用已读状态。补给箱亮点时，进入领取当天的免费炮弹。
 
 在「工坊 → 炮台」用齿轮把弹仓升至 32 级，或免费切换到较小容量。19 种反射板都能升到 8 级。三级起，减法板降低碰撞升温，除法板降低飞行升温。
 
-新玩家默认使用轻量画面。在「暂停 → 设置」里选「高清画面」并继续游戏，亮线会从左向右扫过战场。线右侧保留切换前的画面，扫过的区域显示高清。设备会记住选择。可用[轻量预览](https://themajunjian.github.io/play/chamber-siege/?art=drawn)或[高清预览](https://themajunjian.github.io/play/chamber-siege/?art=full)直接查看两种效果。
+新玩家默认使用轻量画面。在「暂停 → 设置」里选「高清画面」并继续游戏，亮线会从左向右扫过战场。线右侧保留切换前的画面，扫过的区域显示高清。设备会记住选择。
 
-`play/chamber-siege/index.html` 自带简体中文和可直接操作的轻量战场。同一个 HTML 请求先提供主线战斗，再补齐工坊、擂台、复盘和节日角色。其他语言使用 `data-words` 中的词表文件，缩略图和高清图片按需读取。图片缺失时仍可继续游玩。更新时一起复制入口、对应的 `words-*.js` 和 `data-hd-art` 列出的 WebP。构建会核对词表的内容摘要。
+老玩家可以通过原书签继续使用个人站旧版。旧版进度留在原浏览器中，与 itch.io 版分开保存。构建时仍会一并发布 `play/chamber-siege/index.html`、对应的 `words-*.js` 和 `data-hd-art` 列出的 WebP。测试会核对词表、图片和入口，避免换链接影响旧版。
 
-只看首页不会下载游戏。打开游戏详情，或把鼠标、键盘焦点停在「直接开玩」时，支持预取的浏览器可先取一次对应语言的 HTML。此时不执行游戏，也不加载高清图片或词表。浏览器报告省流量、慢速网络或离线时跳过。发布前分别试射第一关、攻塔篇、无尽塔和英文入口。游戏进度保存在玩家使用的浏览器中。封面 `media/chamber-siege.jpg` 是第一关穿过星晶时的实机画面。游戏使用了 AI 辅助编程和绘制美术，文件中保留了 Matter.js 和 fzstd 的 MIT 许可。
+封面 `media/chamber-siege.jpg` 是第一关穿过星晶时的实机画面。游戏使用了 AI 辅助编程和绘制美术，文件中保留了 Matter.js 和 fzstd 的 MIT 许可。
 
 ## 素材
 

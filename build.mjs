@@ -113,8 +113,8 @@ const html=makePage([{m,images}],{mode:'personal',home:source.author.site,share:
 for(const path of images.keys())await writeFile(resolve(dist,path),await readFile(resolve(root,path)))
 await writeFile(resolve(dist,'portfolio.json'),JSON.stringify(parse(await read('portfolio.json')),null,2)+'\n')
 await writeFile(resolve(dist,'index.html'),html)
-// Keep the game and its optional artwork out of the portfolio's initial download.
-if(m.projects.some(p=>p.id==='chamber-siege' && new URL(p.url).pathname==='/play/chamber-siege/')){
+// Keep existing bookmarks and local saves usable even when the card points off-site.
+if(m.projects.some(p=>p.id==='chamber-siege')){
   const game='play/chamber-siege/index.html'
   const art=dirname(game)+'/art/'
   const html=await read(game)

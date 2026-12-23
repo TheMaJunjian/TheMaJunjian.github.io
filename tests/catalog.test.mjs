@@ -56,7 +56,7 @@ test('附加链接的英语地址也要通过公开网址检查',()=>{
  assert.throws(()=>cleanPortfolio(sample))
 })
 
-test('碰碰炮保留原地址，中英文卡片和两个挑战入口都能直接打开对应版本',async()=>{
+test('碰碰炮中英文卡片只指向已上线的 itch.io 版，旧地址仍保留可用的游戏和资源',async()=>{
  const shared=JSON.parse(await readFile(join(root,'portfolio.json'),'utf8'))
  if(shared.author.id!=='themajunjian')return
  assert.ok(!shared.projects.some(p=>p.id==='chamber-siege'))
@@ -76,20 +76,22 @@ test('碰碰炮保留原地址，中英文卡片和两个挑战入口都能直�
  assert.doesNotMatch(home,/弹仓战争|Chamber Siege|The game is in Chinese/)
  assert.equal(game.kind,'play')
  assert.equal(game.access,'web')
- const entry=new URL('play/chamber-siege/',m.author.site).href
+ const entry='https://astranorthpole.itch.io/bounce-bounce-boom'
  assert.equal(game.url,entry)
- assert.equal(game.urlEn,entry+'?lang=en')
- assert.deepEqual(game.links.map(l=>l.url),[entry+'#level-7',entry+'#endless'])
+ assert.deepEqual(game.links,[])
+ assert.doesNotMatch(home,/play\/chamber-siege\/|speculationrules|解锁炮口后|Unlock the barrel/)
  Object.assign(game,{coverKey:'game-cover',bookKeys:[]})
  for(const lang of ['zh','en']){
   const ui=makeView({mode:'personal',portfolios:[m]},{...state,lang})
   const p=ui.find(m.author.id+'/'+game.id)
+  assert.equal(ui.tr(p,'url'),entry,'复制、卡片、详情地址须一致')
   const detail=ui.detail(p)
-  const launch=lang==='en'?entry+'?lang=en':entry
-  assert.ok(ui.grid([p]).includes('href="'+launch+'"'))
-  for(const url of [launch,launch+'#level-7',launch+'#endless'])assert.ok(detail.includes('href="'+url+'"'))
+  for(const card of [ui.grid([p]),detail]){
+   assert.ok(card.includes('href="'+entry+'"'))
+   assert.ok(card.includes(lang==='en'?'Play on itch.io':'在 itch.io 玩'))
+   assert.doesNotMatch(card,/play\/chamber-siege|#level-|#endless|developer\.|game\/edit\//)
+  }
   assert.match(detail,/shot-siege game-cover/)
-  assert.ok(detail.includes(ui.tr(game,'action')))
  }
  const html=await readFile(join(root,'play','chamber-siege','index.html'),'utf8')
  assert.ok(html===await readFile(join(root,'dist/play/chamber-siege/index.html'),'utf8'))
